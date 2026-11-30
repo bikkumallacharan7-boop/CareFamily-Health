@@ -736,6 +736,14 @@ app.get('/login.html', (req, res) => {
   res.sendFile(path.join(__dirname, 'login.html'));
 });
 
+app.get(['/forgot-password', '/forgot-password.html'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'forgot-password.html'));
+});
+
+app.get(['/reset-password', '/reset-password.html'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'reset-password.html'));
+});
+
 app.get('/sw.js', (req, res) => {
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   res.setHeader('Service-Worker-Allowed', '/');
@@ -969,6 +977,135 @@ app.post('/api/login', (req, res) => {
 app.post('/api/logout', (req, res) => {
   res.setHeader('Set-Cookie', buildCookieHeader('', 0, req));
   res.json({ ok: true });
+});
+
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+app.post('/api/forgot-password', async (req, res) => {
+  const { username, email } = req.body || {};
+  const identifier = String(username || email || '').trim().toLowerCase();
+
+  if (!identifier) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Username or email is required.',
+    });
+  }
+
+  const users = readUsers();
+  const userIdx = users.findIndex(
+    (u) =>
+      String(u.username || '').trim().toLowerCase() === identifier ||
+      String(u.email || '').trim().toLowerCase() === identifier
+  );
+
+  if (userIdx === -1) {
+    const envUser = (process.env.APP_USERNAME || '').trim().toLowerCase();
+    if (envUser && identifier === envUser) {
+      return res.status(400).json({
+        ok: false,
+        error: 'The default admin account password is managed via APP_PASSWORD in .env.',
+      });
+    }
+    return res.status(404).json({
+      ok: false,
+      error: 'No user account found with that username or email.',
+    });
+  }
+
+  const resetToken = crypto.randomBytes(32).toString('hex');
+  const resetTokenExpiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS).toISOString();
+
+  users[userIdx] = {
+    ...users[userIdx],
+    resetToken,
+    resetTokenExpiresAt,
+    updatedAt: new Date().toISOString(),
+  };
+
+  writeUsers(users);
+  await flushMongo();
+
+  return res.json({
+    ok: true,
+    username: users[userIdx].username,
+    resetToken,
+    expiresAt: resetTokenExpiresAt,
+    expiresInSeconds: Math.floor(RESET_TOKEN_TTL_MS / 1000),
+  });
+});
+
+async function findResetTokenUser(cleanToken) {
+  const users = readUsers();
+  const userIdx = users.findIndex(
+    (u) => u.resetToken && isSafeStringEqual(String(u.resetToken), cleanToken)
+  );
+  if (userIdx === -1) {
+    return { users, userIdx: -1, error: 'Invalid or already used reset token.' };
+  }
+
+  const expiresMs = Date.parse(users[userIdx].resetTokenExpiresAt || '');
+  if (!Number.isFinite(expiresMs) || Date.now() > expiresMs) {
+    delete users[userIdx].resetToken;
+    delete users[userIdx].resetTokenExpiresAt;
+    writeUsers(users);
+    await flushMongo();
+    return { users, userIdx: -1, error: 'Reset token has expired. Please request a new one.' };
+  }
+
+  return { users, userIdx, error: null };
+}
+
+app.get('/api/reset-password/verify', async (req, res) => {
+  const cleanToken = String((req.query && req.query.token) || '').trim();
+  if (!cleanToken) {
+    return res.status(400).json({ ok: false, error: 'Reset token is required.' });
+  }
+
+  const { users, userIdx, error } = await findResetTokenUser(cleanToken);
+  if (error || userIdx === -1) {
+    return res.status(400).json({ ok: false, error: error || 'Invalid or already used reset token.' });
+  }
+
+  return res.json({
+    ok: true,
+    username: users[userIdx].username,
+    expiresAt: users[userIdx].resetTokenExpiresAt,
+  });
+});
+
+app.post('/api/reset-password', async (req, res) => {
+  const { token, newPassword, confirmPassword } = req.body || {};
+  const cleanToken = String(token || '').trim();
+  const rawPass = String(newPassword || '');
+
+  if (!cleanToken) {
+    return res.status(400).json({ ok: false, error: 'Reset token is required.' });
+  }
+  if (rawPass.length < 6) {
+    return res.status(400).json({ ok: false, error: 'New password must be at least 6 characters long.' });
+  }
+  if (confirmPassword !== undefined && rawPass !== String(confirmPassword)) {
+    return res.status(400).json({ ok: false, error: 'Passwords do not match.' });
+  }
+
+  const { users, userIdx, error } = await findResetTokenUser(cleanToken);
+  if (error || userIdx === -1) {
+    return res.status(400).json({ ok: false, error: error || 'Invalid or already used reset token.' });
+  }
+
+  users[userIdx] = {
+    ...users[userIdx],
+    passwordHash: hashPassword(rawPass),
+    updatedAt: new Date().toISOString(),
+  };
+  delete users[userIdx].resetToken;
+  delete users[userIdx].resetTokenExpiresAt;
+
+  writeUsers(users);
+  await flushMongo();
+
+  return res.json({ ok: true, message: 'Password updated successfully.' });
 });
 
 app.use((req, res, next) => {
