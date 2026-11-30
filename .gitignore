@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Secrets & local environment config (never publish)
+.env
+.env.local
+
+# Local user data & delivery logs (auto-created at runtime)
+schedules.json
+schedules.json.tmp
+users.json
+users.json.tmp
+
+# OS / editor files
+.DS_Store
+Thumbs.db
