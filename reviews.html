@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5VK4PVXD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7C3AED" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <title>Ratings &amp; Reviews — CareFamily Health</title>
+  <style>
+    :root {
+      --bg: #F5F3FF;
+      --surface: #FFFFFF;
+      --border: #EDE9FE;
+      --border-strong: #DDD6FE;
+      --text: #1E1B4B;
+      --muted: #5B5780;
+      --primary: #7C3AED;
+      --primary-hover: #6D28D9;
+      --gold: #F59E0B;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --shadow: 0 12px 28px -8px rgba(124, 58, 237, 0.16), 0 2px 6px rgba(30, 27, 75, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: hidden;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+
+    .app-shell { width: 100%; max-width: 960px; margin: 0 auto; padding: 18px 16px 40px; }
+
+    /* Royal Violet & Gold Editorial Header */
+    .topbar {
+      background: linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%);
+      color: #FFFFFF; border-radius: 20px; padding: 20px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 250px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.2);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.92; }
+
+    .status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: rgba(255, 255, 255, 0.16); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25); text-decoration: none;
+    }
+    .pill-btn { cursor: pointer; font-family: inherit; }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; }
+    .pill.offline .dot { background: #FDE047; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .panel-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .panel-title { margin: 0; font-size: 1.12rem; font-weight: 700; }
+    .panel-subtitle { font-size: 0.84rem; color: var(--muted); margin: 3px 0 0; }
+
+    .rating-summary-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
+      border-radius: 999px; padding: 5px 12px; font-size: 0.84rem; font-weight: 700;
+    }
+
+    .star-picker { display: inline-flex; align-items: center; gap: 5px; }
+    .star-btn {
+      border: none; background: transparent; font-size: 1.85rem; line-height: 1;
+      cursor: pointer; color: #CBD5E1; padding: 2px 4px; transition: transform 0.1s ease, color 0.12s ease;
+    }
+    .star-btn:hover { transform: scale(1.12); }
+    .star-btn.active { color: var(--gold); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; max-width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong);
+      border-radius: 10px; font-size: 16px; font-family: inherit; background: #FFFFFF; color: var(--text);
+    }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 10px 16px; font-size: 0.92rem; font-weight: 600;
+      font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #FFFFFF; color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 9px; min-height: 34px; }
+
+    .api-response-box {
+      margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 0.84rem;
+      border: 1px solid var(--border-strong); background: #F5F3FF; display: none;
+    }
+    .api-response-box.visible { display: block; }
+    .api-response-box.ok { background: var(--success-soft); border-color: #A7F3D0; color: #047857; }
+    .api-response-box.err { background: var(--danger-soft); border-color: #FECACA; color: #991B1B; }
+
+    .log-list { display: flex; flex-direction: column; gap: 10px; }
+    .log-entry {
+      border: 1px solid var(--border-strong); border-radius: 14px; padding: 13px 15px;
+      background: #FAF8FF; font-size: 0.88rem; word-break: break-word;
+    }
+    .log-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+
+    .empty-state {
+      text-align: center; padding: 28px 14px; color: var(--muted);
+      border: 1.5px dashed var(--border-strong); border-radius: 14px; background: #FAF8FF;
+    }
+
+    footer { text-align: center; margin-top: 24px; padding: 16px; color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--border-strong); }
+
+    .mobile-bottom-nav { display: none; }
+    @media (max-width: 768px) {
+      .app-shell { padding: 12px 12px 92px; }
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-strong); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      }
+      .mobile-nav-btn {
+        color: var(--muted); font-size: 0.7rem; font-weight: 600; padding: 6px 2px; border-radius: 10px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none;
+      }
+      .mobile-nav-btn.active { color: var(--primary); background: #EDE9FE; font-weight: 700; }
+      .mobile-nav-btn .nav-ico { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⭐</div>
+        <div>
+          <h1>Ratings &amp; Reviews</h1>
+          <p>Royal Violet &amp; Gold Workspace — Caregiver Community Feedback</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <a href="/" class="pill pill-btn">← Hub</a>
+        <button type="button" class="pill pill-btn" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </header>
+
+    <section class="panel" id="ratingSection">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">⭐ Rate &amp; Review CareFamily Health</h2>
+          <p class="panel-subtitle">Share your experience with star ratings and feedback</p>
+        </div>
+        <span class="rating-summary-pill" id="ratingSummaryPill">★ 0.0 (0)</span>
+      </div>
+
+      <form id="reviewForm">
+        <input type="hidden" id="reviewRatingInput" value="5" />
+        <div class="form-group">
+          <label>Your Rating</label>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Star rating">
+              <button type="button" class="star-btn active" data-value="1" aria-label="1 star">★</button>
+              <button type="button" class="star-btn active" data-value="2" aria-label="2 stars">★</button>
+              <button type="button" class="star-btn active" data-value="3" aria-label="3 stars">★</button>
+              <button type="button" class="star-btn active" data-value="4" aria-label="4 stars">★</button>
+              <button type="button" class="star-btn active" data-value="5" aria-label="5 stars">★</button>
+            </div>
+            <span id="starRatingLabel" style="font-size:0.86rem; font-weight:600; color:var(--muted);">5 / 5 — Excellent!</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reviewNameInput">Display Name (Optional)</label>
+          <input type="text" id="reviewNameInput" class="form-control" placeholder="Your name (optional)" maxlength="80" />
+        </div>
+
+        <div class="form-group">
+          <label for="reviewCommentInput">Review Feedback</label>
+          <textarea id="reviewCommentInput" rows="3" class="form-control" placeholder="Tell us what you like or what we can improve..." maxlength="1000"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitReviewBtn">⭐ Submit Rating &amp; Review</button>
+      </form>
+
+      <div class="api-response-box" id="reviewResponse"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">🗣️ User Reviews</h2>
+          <p class="panel-subtitle">Verified ratings submitted by family caregivers</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="refreshReviewsBtn">Refresh</button>
+      </div>
+      <div class="log-list" id="reviewList"></div>
+    </section>
+
+    <footer>
+      © 2026 CareFamily Health. Published by Bikkumalla charan
+    </footer>
+  </div>
+
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+    <a href="/" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🏠</span><span>Hub</span></a>
+    <a href="/medicines.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">💊</span><span>Meds</span></a>
+    <a href="/support.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">💬</span><span>Support</span></a>
+    <a href="/reviews.html" class="mobile-nav-btn active"><span class="nav-ico" aria-hidden="true">⭐</span><span>Reviews</span></a>
+    <a href="/profile.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">👤</span><span>Profile</span></a>
+  </nav>
+
+  <script src="/app-shared.js"></script>
+  <script>
+    const state = CF.state;
+
+    const STAR_LABELS = {
+      1: '1 / 5 — Needs Work',
+      2: '2 / 5 — Fair',
+      3: '3 / 5 — Good',
+      4: '4 / 5 — Great',
+      5: '5 / 5 — Excellent!',
+    };
+
+    function setSelectedStars(val) {
+      const rating = Math.max(1, Math.min(5, Number(val) || 5));
+      document.getElementById('reviewRatingInput').value = String(rating);
+      document.getElementById('starRatingLabel').textContent = STAR_LABELS[rating];
+      document.querySelectorAll('#starPicker .star-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.value) <= rating);
+      });
+    }
+
+    document.querySelectorAll('#starPicker .star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setSelectedStars(btn.dataset.value));
+    });
+
+    function renderReviews() {
+      CF.renderHeaderStatus();
+      const pill = document.getElementById('ratingSummaryPill');
+      const container = document.getElementById('reviewList');
+      const summary =
+        state.reviewSummary && state.reviewSummary.total !== undefined
+          ? state.reviewSummary
+          : CF.computeLocalReviewSummary(state.appReviews);
+
+      pill.textContent =
+        summary.total > 0
+          ? `★ ${summary.average} (${summary.total} review${summary.total === 1 ? '' : 's'})`
+          : '★ No ratings yet';
+
+      if (!state.appReviews || state.appReviews.length === 0) {
+        container.innerHTML = `<div class="empty-state">No reviews yet. Be the first to rate CareFamily Health!</div>`;
+        return;
+      }
+
+      const isAdmin = Boolean(state.config && state.config.isAdmin);
+      const currentUser = (state.config && state.config.currentUser) || '';
+
+      container.innerHTML = state.appReviews
+        .map((r) => {
+          const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+          const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '';
+          const canDelete = isAdmin || (currentUser && r.submittedBy === currentUser);
+          return `
+            <div class="log-entry">
+              <div class="log-header">
+                <span>
+                  <span style="color:#F59E0B; font-size:0.98rem; letter-spacing:1px;">${stars}</span>
+                  <strong style="margin-left:6px;">${CF.escapeHtml(r.reviewerName || 'Caregiver')}</strong>
+                </span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span style="font-size:0.76rem; color:var(--muted);">${CF.escapeHtml(dateStr)}</span>
+                  ${canDelete ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteReview('${CF.escapeHtml(r.id)}')">🗑️</button>` : ''}
+                </div>
+              </div>
+              ${r.comment ? `<div style="color:var(--text); margin-top:4px;">${CF.escapeHtml(r.comment)}</div>` : ''}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function refreshReviews() {
+      if (!state.backendOnline) return;
+      try {
+        const data = await CF.apiFetch('/api/reviews');
+        state.appReviews = data.reviews || [];
+        state.reviewSummary = data.summary || CF.computeLocalReviewSummary(state.appReviews);
+        state.config.isAdmin = Boolean(data.isAdmin);
+        state.config.currentUser = data.currentUser || state.config.currentUser;
+        CF.saveLocalFallback();
+        renderReviews();
+      } catch (err) {}
+    }
+
+    async function deleteReview(id) {
+      if (!confirm('Delete this review?')) return;
+      try {
+        if (state.backendOnline) {
+          const data = await CF.apiFetch(`/api/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          state.reviewSummary = data.summary || state.reviewSummary;
+        }
+        state.appReviews = state.appReviews.filter((r) => r.id !== id);
+        if (!state.backendOnline) {
+          state.reviewSummary = CF.computeLocalReviewSummary(state.appReviews);
+        }
+        CF.saveLocalFallback();
+        renderReviews();
+      } catch (err) {
+        alert(err.message || 'Unable to delete review.');
+      }
+    }
+
+    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitReviewBtn');
+      const box = document.getElementById('reviewResponse');
+      const payload = {
+        rating: Number(document.getElementById('reviewRatingInput').value || 5),
+        reviewerName: document.getElementById('reviewNameInput').value.trim(),
+        comment: document.getElementById('reviewCommentInput').value.trim(),
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        if (state.backendOnline) {
+          const data = await CF.apiFetch('/api/reviews', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          state.appReviews.unshift(data.review);
+          state.reviewSummary = data.summary;
+        } else {
+          state.appReviews.unshift({
+            id: `rev-${Date.now()}`,
+            rating: payload.rating,
+            reviewerName: payload.reviewerName || 'Caregiver',
+            comment: payload.comment,
+            submittedBy: 'offline-user',
+            createdAt: new Date().toISOString(),
+          });
+          state.reviewSummary = CF.computeLocalReviewSummary(state.appReviews);
+        }
+        CF.saveLocalFallback();
+        e.target.reset();
+        setSelectedStars(5);
+        renderReviews();
+        box.className = 'api-response-box visible ok';
+        box.textContent = `Thank you! Your ${payload.rating}-star review has been saved.`;
+      } catch (err) {
+        box.className = 'api-response-box visible err';
+        box.textContent = `Could not save review: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⭐ Submit Rating & Review';
+      }
+    });
+
+    document.getElementById('refreshReviewsBtn').addEventListener('click', refreshReviews);
+    CF.wirePushButtons();
+    CF.wireLogout();
+    CF.loadBackendState(renderReviews);
+  </script>
+</body>
+</html>

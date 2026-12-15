@@ -105,6 +105,132 @@ function getGoogleOAuthConfig(req) {
   return { clientId, clientSecret, callbackUrl, allowedEmails, enabled };
 }
 
+function getFirebaseConfig() {
+  const apiKey = (process.env.FIREBASE_API_KEY || '').trim();
+  const authDomain = (process.env.FIREBASE_AUTH_DOMAIN || '').trim();
+  const projectId = (process.env.FIREBASE_PROJECT_ID || '').trim();
+  const storageBucket = (process.env.FIREBASE_STORAGE_BUCKET || '').trim();
+  const messagingSenderId = (process.env.FIREBASE_MESSAGING_SENDER_ID || '').trim();
+  const appId = (process.env.FIREBASE_APP_ID || '').trim();
+  const measurementId = (process.env.FIREBASE_MEASUREMENT_ID || '').trim();
+
+  const enabled = Boolean(
+    apiKey &&
+      authDomain &&
+      projectId &&
+      !apiKey.startsWith('your_firebase') &&
+      !projectId.startsWith('your_firebase')
+  );
+
+  return {
+    enabled,
+    clientConfig: enabled
+      ? {
+          apiKey,
+          authDomain,
+          projectId,
+          ...(storageBucket ? { storageBucket } : {}),
+          ...(messagingSenderId ? { messagingSenderId } : {}),
+          ...(appId ? { appId } : {}),
+          ...(measurementId ? { measurementId } : {}),
+        }
+      : null,
+  };
+}
+
+const FIREBASE_CERTS_URL =
+  'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+let firebaseCertCache = { certs: null, expiresAt: 0 };
+
+async function getFirebasePublicCerts(forceRefresh = false) {
+  if (!forceRefresh && firebaseCertCache.certs && Date.now() < firebaseCertCache.expiresAt) {
+    return firebaseCertCache.certs;
+  }
+  const res = await fetch(FIREBASE_CERTS_URL);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch Firebase public certificates (HTTP ${res.status})`);
+  }
+  const certs = await res.json();
+  const cacheControl = String(res.headers.get('cache-control') || '');
+  const maxAgeMatch = /max-age=(\d+)/i.exec(cacheControl);
+  const ttlMs = maxAgeMatch ? Number(maxAgeMatch[1]) * 1000 : 60 * 60 * 1000;
+  firebaseCertCache = {
+    certs,
+    expiresAt: Date.now() + Math.max(60 * 1000, ttlMs),
+  };
+  return certs;
+}
+
+async function verifyFirebaseIdToken(idToken, projectId) {
+  if (!idToken || typeof idToken !== 'string') {
+    throw new Error('Missing Firebase ID token.');
+  }
+  const parts = idToken.split('.');
+  if (parts.length !== 3) {
+    throw new Error('Malformed Firebase ID token.');
+  }
+  const [headerB64, payloadB64, signatureB64] = parts;
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8'));
+    payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+  } catch (err) {
+    throw new Error('Invalid Firebase ID token encoding.');
+  }
+
+  if (!header || header.alg !== 'RS256' || !header.kid) {
+    throw new Error('Invalid Firebase ID token algorithm or key ID.');
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const expectedIssuer = `https://securetoken.google.com/${projectId}`;
+  if (payload.aud !== projectId) {
+    throw new Error('Firebase ID token audience mismatch.');
+  }
+  if (payload.iss !== expectedIssuer) {
+    throw new Error('Firebase ID token issuer mismatch.');
+  }
+  if (!Number.isFinite(payload.exp) || payload.exp <= nowSec) {
+    throw new Error('Firebase ID token has expired.');
+  }
+  if (!Number.isFinite(payload.iat) || payload.iat > nowSec + 300) {
+    throw new Error('Firebase ID token issued-at time is invalid.');
+  }
+  if (!Number.isFinite(payload.auth_time) || payload.auth_time > nowSec + 300) {
+    throw new Error('Firebase ID token auth_time is invalid.');
+  }
+  if (typeof payload.sub !== 'string' || payload.sub.length === 0 || payload.sub.length > 128) {
+    throw new Error('Firebase ID token subject (uid) is missing.');
+  }
+
+  let certs = await getFirebasePublicCerts(false);
+  let certPem = certs && certs[header.kid];
+  if (!certPem) {
+    certs = await getFirebasePublicCerts(true);
+    certPem = certs && certs[header.kid];
+  }
+  if (!certPem) {
+    throw new Error('Firebase ID token signing key was not found.');
+  }
+
+  const verifier = crypto.createVerify('RSA-SHA256');
+  verifier.update(`${headerB64}.${payloadB64}`);
+  verifier.end();
+  const signatureBuf = Buffer.from(signatureB64, 'base64url');
+  if (!verifier.verify(certPem, signatureBuf)) {
+    throw new Error('Firebase ID token signature verification failed.');
+  }
+
+  return {
+    uid: payload.sub,
+    email: payload.email ? String(payload.email).trim() : '',
+    emailVerified: payload.email_verified !== false,
+    name: payload.name ? String(payload.name).trim() : '',
+    picture: payload.picture ? String(payload.picture).trim() : '',
+  };
+}
+
 app.use(express.json({ limit: '5mb' }));
 
 // --- Signed Cookie / Session Auth Helpers ---
@@ -147,10 +273,27 @@ function verifyToken(token) {
   }
 }
 
+function getAdminAuthFingerprint() {
+  const expectedUser = (process.env.APP_USERNAME || '').trim().toLowerCase();
+  const expectedPass = (process.env.APP_PASSWORD || '').trim();
+  return crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(`${expectedUser}:${expectedPass}`)
+    .digest('hex')
+    .slice(0, 16);
+}
+
 function getAuthenticatedUser(req) {
   const cookies = parseCookies(req);
   const session = verifyToken(cookies[SESSION_COOKIE_NAME]);
-  return session && session.u ? session.u : null;
+  if (!session || !session.u) return null;
+  if (session.auth === 'admin' || (!session.auth && isAdminUser(session.u))) {
+    const currentPwv = getAdminAuthFingerprint();
+    if (!session.pwv || !isSafeStringEqual(String(session.pwv), currentPwv)) {
+      return null;
+    }
+  }
+  return session.u;
 }
 
 function isSafeStringEqual(a, b) {
@@ -173,12 +316,24 @@ function buildCookieHeader(value, maxAgeSeconds, req, cookieName = SESSION_COOKI
   return parts.join('; ');
 }
 
+function getUserId(username) {
+  const clean = String(username || '').trim().toLowerCase();
+  if (!clean) return null;
+  const users = readUsers();
+  const matched = users.find((u) => String(u.username || '').trim().toLowerCase() === clean);
+  if (matched && matched.id) {
+    return String(matched.id);
+  }
+  return `user:${clean}`;
+}
+
 function requireAuth(req, res, next) {
   const user = getAuthenticatedUser(req);
   if (!user) {
     return res.status(401).json({ error: 'Unauthorized. Please sign in.' });
   }
   req.user = user;
+  req.userId = getUserId(user);
   return next();
 }
 
@@ -505,6 +660,39 @@ function appendLog(db, entry) {
   }
 }
 
+function filterPushSubscriptions(
+  allSubs = [],
+  { targetUserId = null, targetUsername = null, targetDeviceToken = null } = {}
+) {
+  const normalizedTargetUserId = targetUserId
+    ? String(targetUserId).trim()
+    : targetUsername
+    ? getUserId(targetUsername)
+    : null;
+  const normalizedDeviceToken = targetDeviceToken ? String(targetDeviceToken).trim() : null;
+
+  if (!normalizedTargetUserId && !normalizedDeviceToken) {
+    return { subs: [], normalizedTargetUserId: null, normalizedDeviceToken: null };
+  }
+
+  const subs = (Array.isArray(allSubs) ? allSubs : []).filter((entry) => {
+    if (!entry || !entry.subscription || !entry.subscription.endpoint) return false;
+    if (normalizedDeviceToken) {
+      const matchesToken =
+        entry.deviceToken === normalizedDeviceToken ||
+        entry.subscription.endpoint === normalizedDeviceToken;
+      if (!matchesToken) return false;
+    }
+    if (normalizedTargetUserId) {
+      const entryUserId = entry.userId || (entry.username ? getUserId(entry.username) : null);
+      if (entryUserId !== normalizedTargetUserId) return false;
+    }
+    return true;
+  });
+
+  return { subs, normalizedTargetUserId, normalizedDeviceToken };
+}
+
 async function sendWebPushNotification({
   title,
   body,
@@ -514,6 +702,9 @@ async function sendWebPushNotification({
   image = null,
   medicineName = 'Push Notification',
   memberName = 'Caregiver',
+  targetUserId = null,
+  targetUsername = null,
+  targetDeviceToken = null,
 }) {
   if (!WEB_PUSH_ENABLED) {
     return {
@@ -539,7 +730,14 @@ async function sendWebPushNotification({
   }
 
   const db = readDb();
-  const subs = db.pushSubscriptions || [];
+  const { subs, normalizedTargetUserId, normalizedDeviceToken } = filterPushSubscriptions(
+    db.pushSubscriptions || [],
+    { targetUserId, targetUsername, targetDeviceToken }
+  );
+
+  const recipientLabel =
+    normalizedTargetUserId || (normalizedDeviceToken ? 'targeted device' : 'no recipient filter');
+
   if (subs.length === 0) {
     return {
       enabled: true,
@@ -547,18 +745,23 @@ async function sendWebPushNotification({
       sent: 0,
       failed: 0,
       removedExpired: 0,
+      targetUserId: normalizedTargetUserId,
       logEntry: {
         id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         timestamp: new Date().toISOString(),
         scheduleId,
         medicineName,
         memberName,
-        to: '0 subscribed devices',
+        recipientUserId: normalizedTargetUserId,
+        to: `0 subscribed device(s) for ${recipientLabel}`,
         provider: 'web-push',
         mode: 'live',
         message: body,
         status: 'failed',
-        error: 'No browser or mobile devices subscribed yet.',
+        error:
+          !normalizedTargetUserId && !normalizedDeviceToken
+            ? 'Skipped broadcast: schedule has no recipient userId or device token.'
+            : `No subscribed devices found for ${recipientLabel}.`,
       },
     };
   }
@@ -579,6 +782,7 @@ async function sendWebPushNotification({
     url,
     scheduleId,
     actionToken,
+    playAlarm: true,
     ...(validImage ? { image: validImage } : {}),
   });
   let sent = 0;
@@ -615,7 +819,8 @@ async function sendWebPushNotification({
     scheduleId,
     medicineName,
     memberName,
-    to: `${subs.length} subscribed device(s)`,
+    recipientUserId: normalizedTargetUserId,
+    to: `${subs.length} device(s) for ${targetUsername || recipientLabel}`,
     provider: 'web-push',
     mode: 'live',
     message: body,
@@ -623,13 +828,14 @@ async function sendWebPushNotification({
     error: sent === 0 ? `Failed on ${failed} subscription(s)` : undefined,
   };
 
-  console.log(`[WEB PUSH] Sent to ${sent}/${subs.length} device(s): "${body}"`);
+  console.log(`[WEB PUSH] Sent to ${sent}/${subs.length} device(s) for ${recipientLabel}: "${body}"`);
   return {
     enabled: true,
     total: subs.length,
     sent,
     failed,
     removedExpired: expiredEndpoints.size,
+    targetUserId: normalizedTargetUserId,
     logEntry,
   };
 }
@@ -664,6 +870,9 @@ cron.schedule(
         image: buildPublicPhotoUrl(med),
         medicineName: med.medicineName,
         memberName,
+        targetUserId: med.userId || null,
+        targetUsername: med.createdBy || null,
+        targetDeviceToken: med.deviceToken || null,
       });
 
       const latestDb = readDb();
@@ -709,6 +918,9 @@ cron.schedule(
           scheduleId: null,
           medicineName: chk.title,
           memberName,
+          targetUserId: chk.userId || null,
+          targetUsername: chk.createdBy || null,
+          targetDeviceToken: chk.deviceToken || null,
         });
 
         const latestDb = readDb();
@@ -750,6 +962,11 @@ app.get('/sw.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'sw.js'));
 });
 
+app.get('/app-shared.js', (req, res) => {
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.sendFile(path.join(__dirname, 'app-shared.js'));
+});
+
 app.get('/manifest.json', (req, res) => {
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.sendFile(path.join(__dirname, 'manifest.json'));
@@ -774,11 +991,105 @@ app.get(['/signup', '/signup.html'], (req, res) => {
 app.get('/api/auth-status', (req, res) => {
   const username = getAuthenticatedUser(req);
   const google = getGoogleOAuthConfig(req);
+  const firebase = getFirebaseConfig();
   res.json({
     authenticated: Boolean(username),
     username,
     googleEnabled: google.enabled,
+    firebaseEnabled: firebase.enabled,
+    firebaseConfig: firebase.clientConfig,
   });
+});
+
+app.post('/api/auth/firebase', async (req, res) => {
+  const firebase = getFirebaseConfig();
+  if (!firebase.enabled || !firebase.clientConfig) {
+    return res.status(503).json({
+      ok: false,
+      error: 'Firebase Authentication is not configured on the server. Add FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, and FIREBASE_PROJECT_ID in .env.',
+    });
+  }
+
+  const { idToken } = req.body || {};
+  if (!idToken || typeof idToken !== 'string') {
+    return res.status(400).json({ ok: false, error: 'Firebase idToken is required.' });
+  }
+
+  try {
+    const claims = await verifyFirebaseIdToken(idToken.trim(), firebase.clientConfig.projectId);
+    if (!claims.email || !claims.emailVerified) {
+      return res.status(401).json({ ok: false, error: 'A verified Google email address is required.' });
+    }
+
+    const emailLower = claims.email.toLowerCase();
+    const google = getGoogleOAuthConfig(req);
+    if (google.allowedEmails.length > 0 && !google.allowedEmails.includes(emailLower)) {
+      return res.status(403).json({
+        ok: false,
+        error: 'This Google account is not authorized in GOOGLE_ALLOWED_EMAILS.',
+      });
+    }
+
+    const users = readUsers();
+    let userIdx = users.findIndex(
+      (u) =>
+        (u.firebaseUid && u.firebaseUid === claims.uid) ||
+        String(u.username || '').trim().toLowerCase() === emailLower ||
+        String(u.email || '').trim().toLowerCase() === emailLower
+    );
+
+    const displayName = claims.name || claims.email;
+    const nowIso = new Date().toISOString();
+    let userRecord;
+
+    if (userIdx !== -1) {
+      users[userIdx] = {
+        ...users[userIdx],
+        name: users[userIdx].name || displayName,
+        email: emailLower,
+        firebaseUid: claims.uid,
+        authProvider: users[userIdx].authProvider || 'firebase-google',
+        lastLoginAt: nowIso,
+      };
+      userRecord = users[userIdx];
+    } else {
+      userRecord = {
+        id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: displayName,
+        username: emailLower,
+        email: emailLower,
+        firebaseUid: claims.uid,
+        authProvider: 'firebase-google',
+        createdAt: nowIso,
+        lastLoginAt: nowIso,
+      };
+      users.push(userRecord);
+    }
+
+    writeUsers(users);
+    await flushMongo();
+
+    const sessionToken = signToken({
+      u: userRecord.username,
+      uid: userRecord.id,
+      name: userRecord.name,
+      auth: 'firebase',
+      exp: Date.now() + SESSION_TTL_SECONDS * 1000,
+    });
+    res.setHeader('Set-Cookie', buildCookieHeader(sessionToken, SESSION_TTL_SECONDS, req));
+    return res.json({
+      ok: true,
+      username: userRecord.username,
+      name: userRecord.name,
+      userId: userRecord.id,
+    });
+  } catch (err) {
+    console.error('[Firebase Auth] ID token verification failed:', err.message);
+    return res.status(401).json({
+      ok: false,
+      error: 'Invalid or expired Firebase ID token.',
+    });
+  }
 });
 
 app.get('/auth/google', (req, res) => {
@@ -968,6 +1279,8 @@ app.post('/api/login', (req, res) => {
   const displayUser = (process.env.APP_USERNAME || '').trim();
   const token = signToken({
     u: displayUser,
+    auth: 'admin',
+    pwv: getAdminAuthFingerprint(),
     exp: Date.now() + SESSION_TTL_SECONDS * 1000,
   });
   res.setHeader('Set-Cookie', buildCookieHeader(token, SESSION_TTL_SECONDS, req));
@@ -1331,14 +1644,18 @@ app.use(['/api/schedules', '/api/members', '/api/checkups', '/api/logs', '/api/p
 
 app.get('/api/push/vapid-public-key', (req, res) => {
   const db = readDb();
+  const { subs } = filterPushSubscriptions(db.pushSubscriptions || [], {
+    targetUserId: req.userId,
+    targetUsername: req.user,
+  });
   res.json({
     enabled: WEB_PUSH_ENABLED,
     publicKey: WEB_PUSH_ENABLED ? VAPID_PUBLIC_KEY : null,
-    subscriptionCount: (db.pushSubscriptions || []).length,
+    subscriptionCount: subs.length,
   });
 });
 
-app.post('/api/push/subscribe', (req, res) => {
+app.post('/api/push/subscribe', async (req, res) => {
   if (!WEB_PUSH_ENABLED) {
     return res.status(503).json({ error: 'VAPID keys are not configured on the server.' });
   }
@@ -1348,6 +1665,7 @@ app.post('/api/push/subscribe', (req, res) => {
     return res.status(400).json({ error: 'Invalid PushSubscription object.' });
   }
 
+  const deviceToken = String((req.body && req.body.deviceToken) || subscription.endpoint).trim();
   const db = readDb();
   db.pushSubscriptions = Array.isArray(db.pushSubscriptions) ? db.pushSubscriptions : [];
   const idx = db.pushSubscriptions.findIndex(
@@ -1356,7 +1674,9 @@ app.post('/api/push/subscribe', (req, res) => {
 
   const record = {
     subscription,
+    userId: req.userId || getUserId(req.user),
     username: req.user || 'caregiver',
+    deviceToken,
     userAgent: req.headers['user-agent'] || '',
     subscribedAt: new Date().toISOString(),
   };
@@ -1368,23 +1688,37 @@ app.post('/api/push/subscribe', (req, res) => {
   }
 
   writeDb(db);
+  await flushMongo();
+  const { subs } = filterPushSubscriptions(db.pushSubscriptions, {
+    targetUserId: record.userId,
+  });
   return res.status(201).json({
     ok: true,
-    subscriptionCount: db.pushSubscriptions.length,
+    userId: record.userId,
+    deviceToken: record.deviceToken,
+    subscriptionCount: subs.length,
   });
 });
 
-app.post('/api/push/unsubscribe', (req, res) => {
-  const endpoint = req.body && req.body.endpoint;
+app.post('/api/push/unsubscribe', async (req, res) => {
+  const endpoint = req.body && (req.body.endpoint || req.body.deviceToken);
   if (!endpoint) {
-    return res.status(400).json({ error: 'endpoint is required.' });
+    return res.status(400).json({ error: 'endpoint or deviceToken is required.' });
   }
   const db = readDb();
-  db.pushSubscriptions = (db.pushSubscriptions || []).filter(
-    (item) => !item.subscription || item.subscription.endpoint !== endpoint
-  );
+  db.pushSubscriptions = (db.pushSubscriptions || []).filter((item) => {
+    const matchesDevice =
+      item.deviceToken === endpoint || (item.subscription && item.subscription.endpoint === endpoint);
+    if (!matchesDevice) return true;
+    const itemOwner = item.userId || (item.username ? getUserId(item.username) : null);
+    return itemOwner && itemOwner !== req.userId;
+  });
   writeDb(db);
-  return res.json({ ok: true, subscriptionCount: db.pushSubscriptions.length });
+  await flushMongo();
+  const { subs } = filterPushSubscriptions(db.pushSubscriptions, {
+    targetUserId: req.userId,
+  });
+  return res.json({ ok: true, subscriptionCount: subs.length });
 });
 
 app.post('/api/push/test', async (req, res) => {
@@ -1393,10 +1727,18 @@ app.post('/api/push/test', async (req, res) => {
   }
 
   const db = readDb();
-  if (!db.pushSubscriptions || db.pushSubscriptions.length === 0) {
+  const targetDeviceToken =
+    req.body && req.body.deviceToken ? String(req.body.deviceToken).trim() : null;
+  const { subs: userSubs } = filterPushSubscriptions(db.pushSubscriptions || [], {
+    targetUserId: req.userId,
+    targetUsername: req.user,
+    targetDeviceToken,
+  });
+
+  if (userSubs.length === 0) {
     return res.status(400).json({
       ok: false,
-      error: 'No browser/mobile device is subscribed yet. Click "Enable Notifications" first.',
+      error: 'No browser/mobile device is subscribed for your account yet. Click "Enable Notifications" first.',
     });
   }
 
@@ -1420,6 +1762,9 @@ app.post('/api/push/test', async (req, res) => {
     image: buildPublicPhotoUrl(selectedMed, req),
     medicineName: selectedMed ? selectedMed.medicineName : 'Web Push Test',
     memberName: (selectedMember && selectedMember.name) || req.user || 'Caregiver',
+    targetUserId: req.userId,
+    targetUsername: req.user,
+    targetDeviceToken,
   });
 
   if (result.logEntry) {
@@ -1439,6 +1784,10 @@ app.post('/api/push/test', async (req, res) => {
 app.get('/api/schedules', (req, res) => {
   const db = rollOverDayIfNeeded(readDb());
   const { pushSubscriptions, supportTickets, appReviews, userProfiles, ...publicDb } = db;
+  const { subs: userSubs } = filterPushSubscriptions(pushSubscriptions || [], {
+    targetUserId: req.userId,
+    targetUsername: req.user,
+  });
   const admin = isAdminUser(req.user);
   const visibleTickets = admin
     ? supportTickets || []
@@ -1455,10 +1804,11 @@ app.get('/api/schedules', (req, res) => {
     myProfile,
     config: {
       webPushEnabled: WEB_PUSH_ENABLED,
-      pushSubscriptionCount: (pushSubscriptions || []).length,
+      pushSubscriptionCount: userSubs.length,
       storageMode: mongoConnected ? 'mongodb' : 'json',
       isAdmin: admin,
       currentUser: req.user || '',
+      currentUserId: req.userId || '',
       supportEmailConfigured: isSupportEmailConfigured(),
     },
   });
@@ -1475,6 +1825,7 @@ app.post('/api/schedules', async (req, res) => {
     notes,
     photoDataUrl,
     photoVerified,
+    deviceToken,
   } = req.body || {};
 
   if (!medicineName || !reminderTime) {
@@ -1491,6 +1842,9 @@ app.post('/api/schedules', async (req, res) => {
   const newSchedule = {
     id: `med-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     memberId: member ? member.id : memberId || 'mem-1',
+    userId: req.userId || getUserId(req.user),
+    createdBy: req.user || 'caregiver',
+    deviceToken: deviceToken ? String(deviceToken).trim() : null,
     medicineName: String(medicineName).trim(),
     dosage: String(dosage || '1 dose').trim(),
     reminderTime,
@@ -1529,6 +1883,14 @@ app.put('/api/schedules/:id', async (req, res) => {
   const nextTaken = updates.takenToday !== undefined ? Boolean(updates.takenToday) : existing.takenToday;
   const updated = {
     ...existing,
+    userId: existing.userId || req.userId || getUserId(req.user),
+    createdBy: existing.createdBy || req.user || 'caregiver',
+    deviceToken:
+      updates.deviceToken !== undefined
+        ? updates.deviceToken
+          ? String(updates.deviceToken).trim()
+          : null
+        : existing.deviceToken || null,
     memberId: updates.memberId !== undefined ? updates.memberId : existing.memberId,
     medicineName: updates.medicineName !== undefined ? String(updates.medicineName).trim() : existing.medicineName,
     dosage: updates.dosage !== undefined ? String(updates.dosage).trim() : existing.dosage,
@@ -1630,7 +1992,7 @@ app.delete('/api/members/:id', async (req, res) => {
 
 // Upcoming Checkups management
 app.post('/api/checkups', async (req, res) => {
-  const { memberId, title, doctor, date, time, notes, reminderOffsetsMinutes } = req.body || {};
+  const { memberId, title, doctor, date, time, notes, reminderOffsetsMinutes, deviceToken } = req.body || {};
   if (!title || !date) {
     return res.status(400).json({ error: 'title and date are required.' });
   }
@@ -1639,6 +2001,9 @@ app.post('/api/checkups', async (req, res) => {
   const newCheckup = {
     id: `chk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
     memberId: memberId || (db.familyMembers[0] ? db.familyMembers[0].id : ''),
+    userId: req.userId || getUserId(req.user),
+    createdBy: req.user || 'caregiver',
+    deviceToken: deviceToken ? String(deviceToken).trim() : null,
     title: String(title).trim(),
     doctor: String(doctor || '').trim(),
     date,
@@ -1674,6 +2039,14 @@ app.put('/api/checkups/:id', async (req, res) => {
   const scheduleChanged = nextDate !== existing.date || nextTime !== (existing.time || '10:00');
   const updated = {
     ...existing,
+    userId: existing.userId || req.userId || getUserId(req.user),
+    createdBy: existing.createdBy || req.user || 'caregiver',
+    deviceToken:
+      updates.deviceToken !== undefined
+        ? updates.deviceToken
+          ? String(updates.deviceToken).trim()
+          : null
+        : existing.deviceToken || null,
     memberId: updates.memberId !== undefined ? updates.memberId : existing.memberId,
     title: updates.title !== undefined ? String(updates.title).trim() : existing.title,
     doctor: updates.doctor !== undefined ? String(updates.doctor).trim() : existing.doctor,
@@ -1711,11 +2084,15 @@ app.delete('/api/checkups/:id', async (req, res) => {
 // Push Notification Delivery Logs
 app.get('/api/logs', (req, res) => {
   const db = readDb();
+  const { subs: userSubs } = filterPushSubscriptions(db.pushSubscriptions || [], {
+    targetUserId: req.userId,
+    targetUsername: req.user,
+  });
   res.json({
     logs: db.logs,
     config: {
       webPushEnabled: WEB_PUSH_ENABLED,
-      pushSubscriptionCount: (db.pushSubscriptions || []).length,
+      pushSubscriptionCount: userSubs.length,
       storageMode: mongoConnected ? 'mongodb' : 'json',
       isAdmin: isAdminUser(req.user),
       supportEmailConfigured: isSupportEmailConfigured(),
@@ -1787,6 +2164,7 @@ app.post('/api/support', async (req, res) => {
   console.log(`[SUPPORT | ${ticket.category}] From ${ticket.submittedBy}: "${ticket.subject}"`);
 
   if (cleanCategory === 'Urgent Alert' && WEB_PUSH_ENABLED) {
+    const adminUsername = (process.env.APP_USERNAME || '').trim();
     const pushRes = await sendWebPushNotification({
       title: `🚨 Urgent Support Alert: ${cleanSubject}`,
       body: `${ticket.submittedBy}: ${cleanMessage.slice(0, 140)}`,
@@ -1795,6 +2173,7 @@ app.post('/api/support', async (req, res) => {
       scheduleId: null,
       medicineName: `Support: ${cleanCategory}`,
       memberName: ticket.submittedBy,
+      targetUsername: adminUsername || null,
     });
     if (pushRes.logEntry) {
       const latestDb = readDb();
@@ -1998,6 +2377,24 @@ app.get(['/', '/index.html'], (req, res) => {
   }
   return res.sendFile(path.join(__dirname, 'index.html'));
 });
+
+const PROTECTED_VIEW_PAGES = [
+  'medicines',
+  'checkups',
+  'notifications',
+  'support',
+  'reviews',
+  'profile',
+];
+
+for (const pageName of PROTECTED_VIEW_PAGES) {
+  app.get([`/${pageName}`, `/${pageName}.html`], (req, res) => {
+    if (!getAuthenticatedUser(req)) {
+      return res.redirect('/login.html');
+    }
+    return res.sendFile(path.join(__dirname, `${pageName}.html`));
+  });
+}
 
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) {

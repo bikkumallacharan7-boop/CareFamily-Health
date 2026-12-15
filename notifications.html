@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5VK4PVXD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#D97706" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <title>Web Push &amp; Delivery Logs — CareFamily Health</title>
+  <style>
+    :root {
+      --bg: #FFFBEB;
+      --surface: #FFFFFF;
+      --border: #FEF3C7;
+      --border-strong: #FDE68A;
+      --text: #1C1917;
+      --muted: #57534E;
+      --primary: #D97706;
+      --primary-hover: #B45309;
+      --primary-soft: #FEF3C7;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --shadow: 0 12px 28px -8px rgba(217, 119, 6, 0.16), 0 2px 6px rgba(28, 25, 23, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: hidden;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+
+    .app-shell { width: 100%; max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+
+    /* Warm Sunset Amber Header */
+    .topbar {
+      background: linear-gradient(135deg, #D97706 0%, #92400E 100%);
+      color: #FFFFFF; border-radius: 20px; padding: 20px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 250px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.2);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.92; }
+
+    .status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: rgba(255, 255, 255, 0.16); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25); text-decoration: none;
+    }
+    .pill-btn { cursor: pointer; font-family: inherit; }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; }
+    .pill.offline .dot { background: #FDE047; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start; }
+    .grid-2 > * { min-width: 0; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .panel-title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    .panel-subtitle { font-size: 0.84rem; color: var(--muted); margin: 3px 0 0; }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; max-width: 100%; padding: 10px 12px; border: 1px solid #D6D3D1;
+      border-radius: 10px; font-size: 16px; font-family: inherit; background: #FFFFFF; color: var(--text);
+    }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 10px 15px; font-size: 0.9rem; font-weight: 600;
+      font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #FFFFFF; color: var(--text); border: 1px solid #D6D3D1; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 9px; min-height: 34px; }
+
+    .api-response-box {
+      margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 0.84rem;
+      border: 1px solid var(--border-strong); background: #FFFBEB; display: none;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .api-response-box.visible { display: block; }
+    .api-response-box.ok { background: var(--success-soft); border-color: #A7F3D0; color: #047857; }
+    .api-response-box.err { background: var(--danger-soft); border-color: #FECACA; color: #991B1B; }
+
+    .log-list { max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .log-entry {
+      border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px 14px;
+      background: #FFFEFA; font-size: 0.85rem; word-break: break-word;
+    }
+    .log-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .status-chip { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+    .status-simulated { background: #FEF3C7; color: #92400E; }
+    .status-sent { background: #ECFDF5; color: #047857; }
+    .status-failed { background: #FEF2F2; color: #DC2626; }
+
+    .empty-state {
+      text-align: center; padding: 28px 14px; color: var(--muted);
+      border: 1.5px dashed var(--border-strong); border-radius: 14px; background: #FFFEFA;
+    }
+
+    footer { text-align: center; margin-top: 24px; padding: 16px; color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--border-strong); }
+
+    .mobile-bottom-nav { display: none; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .app-shell { padding: 12px 12px 92px; }
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-strong); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      }
+      .mobile-nav-btn {
+        color: var(--muted); font-size: 0.7rem; font-weight: 600; padding: 6px 2px; border-radius: 10px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none;
+      }
+      .mobile-nav-btn.active { color: var(--primary-hover); background: #FEF3C7; font-weight: 700; }
+      .mobile-nav-btn .nav-ico { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🔔</div>
+        <div>
+          <h1>Web Push &amp; Logs</h1>
+          <p>Amber Telemetry Workspace — Alert Simulator &amp; Cron Delivery Stream</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <a href="/" class="pill pill-btn">← Hub</a>
+        <button type="button" class="pill pill-btn" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </header>
+
+    <div id="pushBanner" class="panel" style="display:none; padding:12px 18px; border-left:4px solid var(--primary); align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div>
+        <strong id="pushBannerTitle">🔔 Enable Instant Medicine Reminders</strong>
+        <div id="pushBannerDesc" style="font-size:0.86rem; color:var(--muted);">
+          Allow notifications to receive automated background medication alerts on this browser and phone.
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="enablePushBtn">🔔 Enable Notifications</button>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🔔 Web Push Alert Simulator</h2>
+            <p class="panel-subtitle">Test free browser &amp; mobile push notifications</p>
+          </div>
+        </div>
+
+        <div id="pushModeNotice" class="api-response-box visible" style="margin-top:0; margin-bottom:14px;"></div>
+
+        <div class="form-group">
+          <label for="simMedSelect">Pre-fill from Schedule (Optional)</label>
+          <select id="simMedSelect" class="form-control"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="simMessage">Push Notification Message</label>
+          <textarea id="simMessage" rows="3" class="form-control" placeholder="CareFamily Health Reminder..."></textarea>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-primary" id="sendTestPushBtn">🔔 Send Test Push Notification</button>
+          <button type="button" class="btn btn-secondary" id="simEnablePushBtn">✓ Enable Browser Alerts</button>
+          <button type="button" class="btn btn-secondary" id="testAlarmSoundBtn">🔊 Test Alarm Siren</button>
+        </div>
+
+        <div class="api-response-box" id="testPushResponse"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📜 Push Notification Delivery Log</h2>
+            <p class="panel-subtitle">Shows automated cron Web Push alerts &amp; manual test pushes</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm" id="refreshLogsBtn">Refresh</button>
+            <button class="btn btn-danger btn-sm" id="clearLogsBtn">Clear</button>
+          </div>
+        </div>
+        <div class="log-list" id="deliveryLogList"></div>
+      </section>
+    </div>
+
+    <footer>
+      © 2026 CareFamily Health. Published by Bikkumalla charan
+    </footer>
+  </div>
+
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+    <a href="/" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🏠</span><span>Hub</span></a>
+    <a href="/medicines.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">💊</span><span>Meds</span></a>
+    <a href="/checkups.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🩺</span><span>Checkups</span></a>
+    <a href="/notifications.html" class="mobile-nav-btn active"><span class="nav-ico" aria-hidden="true">🔔</span><span>Alerts</span></a>
+    <a href="/profile.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">👤</span><span>Profile</span></a>
+  </nav>
+
+  <script src="/app-shared.js"></script>
+  <script>
+    const state = CF.state;
+
+    function applySimulatorPreset(medId) {
+      const med = state.schedules.find((s) => s.id === medId);
+      if (!med) return;
+      document.getElementById('simMessage').value = CF.buildReminderText(med);
+    }
+
+    function renderSimulatorSelect() {
+      const select = document.getElementById('simMedSelect');
+      const prevVal = select.value;
+      const options = [
+        `<option value="">-- Custom Alert Message --</option>`,
+        ...state.schedules.map((m) => {
+          const member = CF.getMemberById(m.memberId);
+          return `<option value="${CF.escapeHtml(m.id)}">${CF.escapeHtml(member ? member.name : 'Member')}: ${CF.escapeHtml(m.medicineName)} (${CF.escapeHtml(m.reminderTime)})</option>`;
+        }),
+      ];
+      select.innerHTML = options.join('');
+      if (prevVal && state.schedules.some((s) => s.id === prevVal)) {
+        select.value = prevVal;
+        applySimulatorPreset(prevVal);
+      } else if (state.schedules[0]) {
+        select.value = state.schedules[0].id;
+        applySimulatorPreset(state.schedules[0].id);
+      } else {
+        document.getElementById('simMessage').value = '';
+      }
+    }
+
+    function renderDeliveryLogs() {
+      const container = document.getElementById('deliveryLogList');
+      if (!state.logs || state.logs.length === 0) {
+        container.innerHTML = `<div class="empty-state">No push notifications logged yet. Click <strong>Send Test Push Notification</strong> or wait for a scheduled minute.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.logs
+        .map((log) => {
+          const statusClass =
+            log.status === 'sent' ? 'status-sent' : log.status === 'failed' ? 'status-failed' : 'status-simulated';
+          const timeLabel = log.timestamp ? new Date(log.timestamp).toLocaleString() : '';
+          return `
+            <div class="log-entry">
+              <div class="log-header">
+                <span><strong>${CF.escapeHtml(log.medicineName || 'Push Alert')}</strong> → ${CF.escapeHtml(log.to || 'Subscribed devices')}</span>
+                <span class="status-chip ${statusClass}">${CF.escapeHtml(log.status)}</span>
+              </div>
+              <div style="color:var(--text); margin-bottom:4px;">${CF.escapeHtml(log.message)}</div>
+              <div style="font-size:0.75rem; color:var(--muted);">
+                ${CF.escapeHtml(timeLabel)} • Channel: Web Push
+                ${log.error ? `• Error: <span style="color:var(--danger);">${CF.escapeHtml(log.error)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderNotificationsPage() {
+      CF.renderHeaderStatus();
+      renderSimulatorSelect();
+      renderDeliveryLogs();
+    }
+
+    async function refreshLogsOnly() {
+      if (!state.backendOnline) return;
+      try {
+        const data = await CF.apiFetch('/api/logs');
+        state.logs = data.logs || [];
+        if (data.config) state.config = { ...state.config, ...data.config };
+        CF.saveLocalFallback();
+        renderDeliveryLogs();
+        CF.renderHeaderStatus();
+      } catch (err) {}
+    }
+
+    document.getElementById('simMedSelect').addEventListener('change', (e) => {
+      if (e.target.value) applySimulatorPreset(e.target.value);
+    });
+    document.getElementById('refreshLogsBtn').addEventListener('click', refreshLogsOnly);
+    document.getElementById('clearLogsBtn').addEventListener('click', async () => {
+      try {
+        if (state.backendOnline) await CF.apiFetch('/api/logs', { method: 'DELETE' });
+      } catch (err) {}
+      state.logs = [];
+      CF.saveLocalFallback();
+      renderDeliveryLogs();
+    });
+
+    document.getElementById('sendTestPushBtn').addEventListener('click', async () => {
+      const box = document.getElementById('testPushResponse');
+      const btn = document.getElementById('sendTestPushBtn');
+      const message = document.getElementById('simMessage').value.trim();
+      if (!state.backendOnline) {
+        box.className = 'api-response-box visible err';
+        box.textContent = 'Start "node server.js" to send Web Push notifications.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending Push...';
+      try {
+        await CF.requestAndSubscribePush(true);
+        const selectedMedId = document.getElementById('simMedSelect').value || null;
+        const res = await fetch('/api/push/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, scheduleId: selectedMedId }),
+        });
+        if (res.status === 401) {
+          window.location.href = '/login.html';
+          return;
+        }
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          box.className = 'api-response-box visible ok';
+          box.textContent = `HTTP ${res.status} OK | Web Push sent to ${data.sent}/${data.total} subscribed device(s).`;
+        } else {
+          box.className = 'api-response-box visible err';
+          box.textContent = `HTTP ${res.status} | ${data.error || 'Failed to send test push notification.'}`;
+        }
+        await refreshLogsOnly();
+      } catch (err) {
+        box.className = 'api-response-box visible err';
+        box.textContent = `Push test failed: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔔 Send Test Push Notification';
+      }
+    });
+
+    document.getElementById('testAlarmSoundBtn').addEventListener('click', () => {
+      const msg = document.getElementById('simMessage').value.trim() || 'CareFamily Health Medication Reminder Alarm';
+      CF.playReminderAlarm({ title: 'Test Medication Siren', body: msg });
+    });
+
+    CF.wirePushButtons();
+    CF.wireLogout();
+    setInterval(refreshLogsOnly, 10000);
+    CF.loadBackendState(renderNotificationsPage).then(() => CF.requestAndSubscribePush(false));
+  </script>
+</body>
+</html>

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D9488" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CareFamily" />
@@ -13,92 +13,107 @@
   <title>Sign In or Sign Up — CareFamily Health</title>
   <style>
     :root {
-      --bg: #f3f7f6;
-      --surface: #ffffff;
-      --border: #dce7e3;
-      --text: #152522;
-      --muted: #5a706b;
-      --primary: #0f766e;
-      --primary-hover: #0d625b;
-      --primary-soft: #e6f4f1;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --shadow: 0 12px 32px rgba(15, 37, 34, 0.08);
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --muted: #475569;
+      --primary: #0D9488;
+      --primary-hover: #0F766E;
+      --primary-soft: #F0FDFA;
+      --primary-border: #99F6E4;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 10px rgba(15, 23, 42, 0.04);
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
     }
 
+    html,
     body {
       margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
       min-height: 100vh;
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      background: linear-gradient(160deg, #eef6f4 0%, #f3f7f6 55%, #e6f1f5 100%);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px 16px;
+      -webkit-font-smoothing: antialiased;
     }
 
     .login-wrapper {
       width: 100%;
       max-width: 440px;
+      min-width: 0;
     }
 
     .login-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       overflow: hidden;
       box-shadow: var(--shadow);
     }
 
     .login-hero {
-      background: linear-gradient(135deg, #0f766e 0%, #0e5a6f 100%);
-      color: #ffffff;
-      padding: 24px 24px 20px;
+      background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+      color: #FFFFFF;
+      padding: 26px 24px 22px;
       text-align: center;
     }
 
     .hero-icon {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       display: grid;
       place-items: center;
       font-size: 27px;
-      margin: 0 auto 10px;
+      margin: 0 auto 12px;
     }
 
     .login-hero h1 {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.48rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
 
     .login-hero p {
-      margin: 5px 0 0;
+      margin: 6px 0 0;
       font-size: 0.9rem;
       opacity: 0.92;
+      line-height: 1.4;
     }
 
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #f2f7f5;
+      background: #F1F5F9;
       border-bottom: 1px solid var(--border);
     }
 
     .auth-tab-btn {
       border: none;
       background: transparent;
-      padding: 12px 10px;
-      font-size: 0.92rem;
+      padding: 13px 10px;
+      font-size: 0.94rem;
       font-weight: 700;
       font-family: inherit;
       color: var(--muted);
@@ -108,22 +123,22 @@
     }
 
     .auth-tab-btn.active {
-      background: #ffffff;
+      background: #FFFFFF;
       color: var(--primary);
       border-bottom-color: var(--primary);
     }
 
     .login-body {
-      padding: 22px 24px 24px;
+      padding: 22px 22px 24px;
     }
 
     .error-banner {
       display: none;
       background: var(--danger-soft);
       color: var(--danger);
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 10px 12px;
+      border: 1px solid #FECACA;
+      border-radius: 11px;
+      padding: 11px 13px;
       font-size: 0.88rem;
       font-weight: 600;
       margin-bottom: 16px;
@@ -134,15 +149,15 @@
     }
 
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 15px;
     }
 
     .form-group label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .input-wrap {
@@ -153,12 +168,13 @@
 
     .form-control {
       width: 100%;
-      padding: 10px 12px;
+      max-width: 100%;
+      padding: 11px 13px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.94rem;
+      border-radius: 11px;
+      font-size: 16px;
       font-family: inherit;
-      background: #ffffff;
+      background: #FFFFFF;
       color: var(--text);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -166,41 +182,44 @@
     .form-control:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
     }
 
     .password-input {
-      padding-right: 74px;
+      padding-right: 76px;
     }
 
     .toggle-pw-btn {
       position: absolute;
       right: 8px;
       background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #bfe4dc;
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
       border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
+      padding: 6px 10px;
+      font-size: 0.8rem;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
     }
 
     .toggle-pw-btn:hover {
-      background: #d3ede7;
+      background: #CCFBF1;
     }
 
     .submit-btn {
       width: 100%;
       border: none;
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 12px 16px;
-      font-size: 0.98rem;
+      min-height: 46px;
+      font-size: 1rem;
       font-weight: 700;
       font-family: inherit;
       background: var(--primary);
-      color: #ffffff;
+      color: #FFFFFF;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
       transition: background 0.15s ease, transform 0.1s ease;
       margin-top: 4px;
     }
@@ -220,17 +239,18 @@
 
     .google-btn {
       width: 100%;
+      min-height: 44px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 11px 16px;
       font-size: 0.95rem;
       font-weight: 600;
       font-family: inherit;
-      background: #ffffff;
+      background: #FFFFFF;
       color: var(--text);
       text-decoration: none;
       cursor: pointer;
@@ -238,15 +258,15 @@
     }
 
     .google-btn:hover {
-      background: #f8fbfa;
-      border-color: #b7cbc4;
+      background: #F8FAFC;
+      border-color: var(--border-strong);
     }
 
     .divider {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 15px 0;
+      margin: 16px 0;
       color: var(--muted);
       font-size: 0.76rem;
       font-weight: 600;
@@ -264,18 +284,18 @@
 
     .google-hint {
       margin: 7px 0 0;
-      font-size: 0.77rem;
+      font-size: 0.78rem;
       color: var(--muted);
       text-align: center;
     }
 
     .security-note {
       margin-top: 16px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #f8fbfa;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.81rem;
       color: var(--muted);
       text-align: center;
     }
@@ -460,6 +480,97 @@
 
     const loginBtn = document.getElementById('loginBtn');
     const signupBtn = document.getElementById('signupBtn');
+    const googleSignInBtn = document.getElementById('googleSignInBtn');
+
+    let authCapabilities = {
+      googleEnabled: false,
+      firebaseEnabled: false,
+      firebaseConfig: null,
+    };
+    let firebaseSdkPromise = null;
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.dataset.loaded === 'true') return resolve();
+          existing.addEventListener('load', resolve, { once: true });
+          existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.addEventListener('load', () => {
+          script.dataset.loaded = 'true';
+          resolve();
+        });
+        script.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadFirebaseSdk() {
+      if (window.firebase && window.firebase.auth) return window.firebase;
+      if (!firebaseSdkPromise) {
+        firebaseSdkPromise = (async () => {
+          await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+          await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');
+          return window.firebase;
+        })();
+      }
+      return firebaseSdkPromise;
+    }
+
+    async function loginWithGoogleFirebase(firebaseConfig = authCapabilities.firebaseConfig) {
+      clearError();
+      if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+        showError('Firebase Auth is not configured yet. Add FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, and FIREBASE_PROJECT_ID in .env.');
+        return;
+      }
+
+      const labelSpan = googleSignInBtn ? googleSignInBtn.querySelector('span') : null;
+      const originalText = labelSpan ? labelSpan.textContent : 'Continue with Google';
+      if (googleSignInBtn) googleSignInBtn.style.pointerEvents = 'none';
+      if (labelSpan) labelSpan.textContent = 'Connecting to Google...';
+
+      try {
+        const fb = await loadFirebaseSdk();
+        if (!fb.apps.length) {
+          fb.initializeApp(firebaseConfig);
+        }
+        const auth = fb.auth();
+        const provider = new fb.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        const result = await auth.signInWithPopup(provider);
+        const idToken = await result.user.getIdToken();
+
+        if (labelSpan) labelSpan.textContent = 'Verifying session...';
+        const res = await fetch('/api/auth/firebase', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ok) {
+          window.location.href = '/';
+          return;
+        }
+        showError(data.error || 'Firebase sign-in verification failed.');
+      } catch (err) {
+        if (err && err.code === 'auth/popup-closed-by-user') {
+          showError('Google sign-in popup was closed before completing login.');
+        } else {
+          showError((err && err.message) || 'Google sign-in failed. Please try again.');
+        }
+      } finally {
+        if (googleSignInBtn) googleSignInBtn.style.pointerEvents = '';
+        if (labelSpan) labelSpan.textContent = originalText;
+      }
+    }
+    window.loginWithGoogleFirebase = loginWithGoogleFirebase;
 
     function showError(msg) {
       errorBanner.textContent = msg;
@@ -525,15 +636,35 @@
             window.location.href = '/';
             return;
           }
+          authCapabilities = {
+            googleEnabled: Boolean(data.googleEnabled),
+            firebaseEnabled: Boolean(data.firebaseEnabled),
+            firebaseConfig: data.firebaseConfig || null,
+          };
           const hint = document.getElementById('googleHint');
-          if (!data.googleEnabled) {
-            hint.textContent = 'Add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in .env to enable Google Sign-In.';
+          if (data.firebaseEnabled) {
+            hint.textContent = 'Powered by Firebase Authentication (Google Sign-In).';
+            hint.style.display = 'block';
+          } else if (!data.googleEnabled) {
+            hint.textContent = 'Add FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN & FIREBASE_PROJECT_ID in .env to enable Firebase Google Sign-In.';
             hint.style.display = 'block';
           }
         }
       } catch (err) {
         // Ignore if server is unreachable
       }
+    }
+
+    if (googleSignInBtn) {
+      googleSignInBtn.addEventListener('click', (e) => {
+        if (authCapabilities.firebaseEnabled && authCapabilities.firebaseConfig) {
+          e.preventDefault();
+          loginWithGoogleFirebase(authCapabilities.firebaseConfig);
+        } else if (!authCapabilities.googleEnabled) {
+          e.preventDefault();
+          showError('Add FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, and FIREBASE_PROJECT_ID in .env and restart node server.js to sign in with Google.');
+        }
+      });
     }
 
     loginForm.addEventListener('submit', async (e) => {

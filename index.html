@@ -8,97 +8,117 @@
     gtag('js', new Date());
   </script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E3A8A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CareFamily" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <title>CareFamily Health — Medication &amp; Web Push Reminders</title>
+  <title>CareFamily Health — Family Medication &amp; Checkup Dashboard</title>
   <style>
+    /* Warm Family Care Color Palette */
     :root {
-      --bg: #f3f7f6;
-      --surface: #ffffff;
-      --surface-soft: #f8fbfa;
-      --border: #dce7e3;
-      --text: #152522;
-      --muted: #5a706b;
-      --primary: #0f766e;
-      --primary-hover: #0d625b;
-      --primary-soft: #e6f4f1;
-      --accent: #0284c7;
-      --accent-soft: #e0f2fe;
-      --success: #15803d;
-      --success-soft: #dcfce7;
-      --warning: #b45309;
-      --warning-soft: #fef3c7;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --shadow: 0 6px 20px rgba(15, 37, 34, 0.06);
-      --radius: 14px;
+      --bg: #FDF8F0;
+      --bg-warm: #F6EFE2;
+      --surface: #FFFFFF;
+      --surface-warm: #FFFDF9;
+      --border: #E8DFCF;
+      --border-strong: #D6C9B4;
+      --text: #1E2430;
+      --muted: #5C584F;
+      --royal: #1E3A8A;
+      --royal-mid: #1D4ED8;
+      --royal-hover: #172E6E;
+      --royal-soft: #EEF2FF;
+      --royal-border: #C7D2FE;
+      --success: #059669;
+      --success-text: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --warning: #F59E0B;
+      --warning-text: #92400E;
+      --warning-soft: #FFFBEB;
+      --warning-border: #FDE68A;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --shadow-sm: 0 2px 8px rgba(30, 58, 138, 0.05), 0 1px 3px rgba(92, 88, 79, 0.06);
+      --shadow: 0 14px 34px -10px rgba(30, 58, 138, 0.14), 0 4px 12px rgba(92, 88, 79, 0.06);
+      --radius: 22px;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
     }
 
+    html,
     body {
       margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      background: var(--bg);
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: linear-gradient(180deg, #FDF8F0 0%, #FAF3E7 100%);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
 
     .app-shell {
-      max-width: 1280px;
+      width: 100%;
+      max-width: 1260px;
       margin: 0 auto;
-      padding: 20px 18px 36px;
+      padding: 22px 20px 48px;
     }
 
-    /* Header */
+    /* Clean Royal Blue Header */
     .topbar {
-      background: linear-gradient(135deg, #0f766e 0%, #0e5a6f 100%);
-      color: #ffffff;
-      border-radius: 18px;
-      padding: 20px 24px;
+      background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 22px 26px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      box-shadow: 0 16px 36px -12px rgba(30, 58, 138, 0.45);
+      margin-bottom: 24px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 15px;
+      min-width: 0;
+      flex: 1 1 260px;
     }
 
     .brand-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       display: grid;
       place-items: center;
-      font-size: 24px;
+      font-size: 26px;
       flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
 
     .brand p {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 0.9rem;
       opacity: 0.9;
     }
@@ -107,20 +127,22 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      min-width: 0;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      text-decoration: none;
     }
 
     .pill-btn {
@@ -130,120 +152,144 @@
     }
 
     .pill-btn:hover {
-      background: rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.27);
     }
 
-    .pill .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
     }
 
-    .pill.offline .dot {
-      background: #fbbf24;
-    }
-
-    /* Stats Strip */
+    /* Warm Stat Overview Cards */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      gap: 16px;
+      margin-bottom: 24px;
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 18px;
-      box-shadow: 0 2px 8px rgba(15, 37, 34, 0.03);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
     }
 
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--royal);
+    }
+
+    .stat-card:nth-child(2)::before { background: var(--success); }
+    .stat-card:nth-child(3)::before { background: var(--warning); }
+    .stat-card:nth-child(4)::before { background: var(--royal-mid); }
+
     .stat-label {
-      font-size: 0.8rem;
+      font-size: 0.77rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.05em;
     }
 
     .stat-value {
-      font-size: 1.65rem;
-      font-weight: 700;
-      margin-top: 4px;
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-top: 6px;
       color: var(--text);
+      line-height: 1.15;
     }
 
-    /* Family Tabs */
+    /* Family Tabs Bar */
     .tabs-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .tabs-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 9px;
       align-items: center;
+      max-width: 100%;
     }
 
     .tab-btn {
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
-      padding: 9px 14px;
+      padding: 10px 16px;
       border-radius: 999px;
       font-size: 0.9rem;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      box-shadow: var(--shadow-sm);
       transition: all 0.15s ease;
     }
 
     .tab-btn:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
+      border-color: var(--royal-mid);
+      background: var(--royal-soft);
+      color: var(--royal);
     }
 
     .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
+      background: var(--royal);
+      color: #FFFFFF;
+      border-color: var(--royal);
     }
 
     .tab-count {
       font-size: 0.75rem;
-      padding: 2px 7px;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.08);
+      background: var(--bg-warm);
+      color: var(--muted);
     }
 
-    .tab-btn.active .tab-count {
-      background: rgba(255, 255, 255, 0.22);
+    .tab-btn.active .tab-count,
+    .member-tab-chip.active .tab-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
     }
 
     .member-tab-chip {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      border: 1px solid var(--border);
+      gap: 5px;
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       border-radius: 999px;
-      padding: 4px 6px 4px 12px;
-      transition: all 0.15s ease;
+      padding: 4px 8px 4px 14px;
+      box-shadow: var(--shadow-sm);
     }
 
     .member-tab-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
+      background: var(--royal);
+      border-color: var(--royal);
+      color: #FFFFFF;
     }
 
     .member-tab-select {
@@ -257,44 +303,35 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 4px 2px;
-    }
-
-    .member-tab-chip.active .tab-count {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
+      padding: 5px 2px;
     }
 
     .tab-icon-btn {
       border: none;
-      background: rgba(0, 0, 0, 0.06);
-      color: inherit;
-      width: 24px;
-      height: 24px;
+      background: var(--bg-warm);
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       font-size: 0.75rem;
       cursor: pointer;
       display: inline-grid;
       place-items: center;
-      padding: 0;
     }
 
     .member-tab-chip.active .tab-icon-btn {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .tab-icon-btn:hover {
-      background: rgba(0, 0, 0, 0.14);
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
     }
 
     .inline-rename-input {
-      border: 1px solid var(--primary);
+      border: 1px solid var(--royal-mid);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.88rem;
+      padding: 5px 12px;
+      font-size: 16px;
       font-family: inherit;
-      width: 140px;
-      background: #ffffff;
+      width: 150px;
+      background: #FFFFFF;
       color: var(--text);
     }
 
@@ -302,133 +339,178 @@
       display: none;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(15, 37, 34, 0.04);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .inline-add-family.open {
-      display: flex;
+    .inline-add-family.open { display: flex; }
+
+    .form-control {
+      width: 100%;
+      max-width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      font-size: 16px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--royal-mid);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
     }
 
     .inline-add-family .form-control {
       width: auto;
-      min-width: 190px;
-      flex: 1;
+      min-width: 185px;
+      flex: 1 1 185px;
     }
 
-    /* Buttons */
     .btn {
       border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.88rem;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       text-decoration: none;
+      min-height: 42px;
       transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
     }
 
-    .btn:active {
-      transform: translateY(1px);
-    }
+    .btn:active { transform: translateY(1px); }
 
     .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
+      background: var(--royal);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.24);
     }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
+    .btn-primary:hover { background: var(--royal-hover); }
 
     .btn-secondary {
-      background: var(--surface);
+      background: #FFFFFF;
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
     }
 
     .btn-secondary:hover {
-      background: var(--surface-soft);
-      border-color: #b8cbc5;
+      background: var(--bg-warm);
     }
 
     .btn-success {
       background: var(--success-soft);
-      color: var(--success);
-      border: 1px solid #bbf7d0;
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
     }
 
     .btn-success.is-taken {
       background: var(--success);
-      color: #ffffff;
+      color: #FFFFFF;
       border-color: var(--success);
     }
 
     .btn-danger {
       background: var(--danger-soft);
       color: var(--danger);
-      border: 1px solid #fecaca;
+      border: 1px solid var(--danger-border);
     }
 
     .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      border-radius: 9px;
+      min-height: 36px;
     }
 
-    /* Main Layout */
-    .main-grid {
+    /* Two Distinct, Large, Readable Primary Feature Cards */
+    .primary-cards-grid {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 20px;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
       align-items: start;
+      margin-bottom: 28px;
     }
 
-    .panel {
+    .feature-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
+      border-top: 6px solid var(--royal);
+      border-radius: 24px;
+      padding: 26px;
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      min-width: 0;
     }
 
-    .panel-header {
+    .feature-card.checkups-feature {
+      border-top-color: var(--royal-mid);
+    }
+
+    .feature-card-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
 
-    .panel-title {
-      margin: 0;
-      font-size: 1.08rem;
-      font-weight: 700;
+    .feature-title-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 14px;
+      min-width: 0;
     }
 
-    .panel-subtitle {
-      font-size: 0.83rem;
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--royal-soft);
+      border: 1px solid var(--royal-border);
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      flex-shrink: 0;
+    }
+
+    .feature-card-header h2 {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--royal);
+      letter-spacing: -0.015em;
+    }
+
+    .feature-card-header p {
+      margin: 3px 0 0;
+      font-size: 0.88rem;
       color: var(--muted);
-      margin: 2px 0 0;
     }
 
-    /* Medicine Cards */
+    .feature-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Readable Medication Items inside Card 1 */
     .med-list {
       display: flex;
       flex-direction: column;
@@ -437,26 +519,28 @@
 
     .med-card {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px;
-      background: var(--surface-soft);
+      border-left: 4px solid var(--warning);
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: var(--surface-warm);
       display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 14px;
-      transition: border-color 0.15s ease;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
     }
 
     .med-card.taken {
-      background: #f3fbf5;
-      border-color: #bce3c6;
+      background: #F4FBF7;
+      border-color: var(--success-border);
+      border-left-color: var(--success);
     }
 
     .med-photo-box {
-      width: 78px;
-      height: 78px;
-      border-radius: 10px;
-      border: 1px dashed #b9ccc6;
-      background: #ffffff;
+      width: 82px;
+      height: 82px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--border-strong);
+      background: #FFFFFF;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -464,79 +548,105 @@
       overflow: hidden;
       cursor: pointer;
       position: relative;
-      flex-shrink: 0;
       text-align: center;
       padding: 4px;
       font-size: 0.72rem;
       color: var(--muted);
     }
 
-    .med-photo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .med-photo-box img { width: 100%; height: 100%; object-fit: cover; }
 
     .verified-badge {
       position: absolute;
-      bottom: 3px;
-      right: 3px;
+      bottom: 4px;
+      right: 4px;
       background: var(--success);
-      color: #fff;
-      font-size: 0.65rem;
+      color: #FFFFFF;
+      font-size: 0.64rem;
       font-weight: 700;
-      padding: 1px 5px;
+      padding: 2px 6px;
       border-radius: 999px;
     }
 
-    .med-top {
+    .med-title-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
     .med-name {
       margin: 0;
-      font-size: 1.03rem;
+      font-size: 1.08rem;
       font-weight: 700;
+      color: var(--text);
+    }
+
+    .dose-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .dose-status-badge.taken {
+      background: var(--success-soft);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .dose-status-badge.upcoming {
+      background: var(--warning-soft);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
+    }
+
+    .dose-status-badge.upcoming::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning);
     }
 
     .med-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: 7px 0;
+      gap: 7px;
+      margin: 9px 0;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: #ffffff;
+      background: #FFFFFF;
       border: 1px solid var(--border);
       color: var(--text);
     }
 
     .badge-time {
-      background: var(--primary-soft);
-      border-color: #bfe4dc;
-      color: var(--primary);
+      background: var(--royal-soft);
+      border-color: var(--royal-border);
+      color: var(--royal);
     }
 
     .badge-sent {
-      background: var(--accent-soft);
-      border-color: #bae6fd;
-      color: #0369a1;
+      background: #E0F2FE;
+      border-color: #BAE6FD;
+      color: #0369A1;
     }
 
     .med-notes {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       color: var(--muted);
       margin: 4px 0 10px;
     }
@@ -544,157 +654,135 @@
     .med-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 8px;
       align-items: center;
+      margin-top: 8px;
     }
 
-    /* Checkups Box */
-    .checkup-panel {
-      border-top: 4px solid var(--accent);
-    }
-
+    /* Readable Checkup Items inside Card 2 */
     .checkup-item {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      background: var(--surface-soft);
-      margin-bottom: 10px;
+      border-left: 4px solid var(--royal-mid);
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: var(--surface-warm);
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
     }
 
     .checkup-item.done {
-      opacity: 0.68;
+      opacity: 0.65;
       text-decoration: line-through;
-    }
-
-    /* Simulator & Logs */
-    .form-group {
-      margin-bottom: 11px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 0.9rem;
-      font-family: inherit;
-      background: #ffffff;
-      color: var(--text);
-    }
-
-    .form-control:focus {
-      outline: 2px solid rgba(15, 118, 110, 0.25);
-      border-color: var(--primary);
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .api-response-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      display: none;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .api-response-box.visible {
-      display: block;
-    }
-
-    .api-response-box.ok {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-      color: #14532d;
-    }
-
-    .api-response-box.err {
-      background: #fef2f2;
-      border-color: #fecaca;
-      color: #7f1d1d;
-    }
-
-    .log-list {
-      max-height: 310px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .log-entry {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      background: var(--surface-soft);
-      font-size: 0.83rem;
-    }
-
-    .log-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-
-    .status-chip {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .status-simulated {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .status-sent {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .status-failed {
-      background: var(--danger-soft);
-      color: var(--danger);
+      border-left-color: var(--success);
     }
 
     .empty-state {
       text-align: center;
-      padding: 24px 12px;
+      padding: 30px 16px;
       color: var(--muted);
-      font-size: 0.9rem;
-      border: 1px dashed var(--border);
+      font-size: 0.94rem;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
+      background: var(--surface-warm);
+    }
+
+    /* Secondary Dedicated Workspace Links */
+    .hub-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 14px;
+    }
+
+    .hub-heading h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--royal);
+    }
+
+    .hub-heading span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .secondary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .quick-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .quick-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--royal-mid);
+      box-shadow: var(--shadow);
+    }
+
+    .quick-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-tile-ico {
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
+      background: var(--royal-soft);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .quick-tile-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--royal-soft);
+      color: var(--royal);
+    }
+
+    .quick-tile strong {
+      font-size: 0.96rem;
+      color: var(--text);
+      display: block;
+    }
+
+    .quick-tile span.desc {
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -702,19 +790,17 @@
       z-index: 1000;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: var(--surface);
-      border-radius: 16px;
+      background: #FFFFFF;
+      border-radius: 20px;
       width: 100%;
-      max-width: 500px;
-      max-height: 92vh;
+      max-width: 520px;
+      max-height: 90vh;
       overflow-y: auto;
-      padding: 20px 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      padding: 22px 24px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
     }
 
     .modal-header {
@@ -722,114 +808,117 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .modal-header h3 {
-      margin: 0;
-      font-size: 1.12rem;
-    }
-
-    .photo-preview-lg {
-      width: 100%;
-      max-height: 220px;
-      object-fit: contain;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      margin-top: 8px;
-    }
-
-    .star-picker {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .star-btn {
-      border: none;
-      background: transparent;
-      font-size: 1.65rem;
-      line-height: 1;
-      cursor: pointer;
-      color: #cbd5e1;
-      padding: 2px 3px;
-      transition: transform 0.1s ease, color 0.12s ease;
-    }
-
-    .star-btn:hover {
-      transform: scale(1.12);
-    }
-
-    .star-btn.active {
-      color: #f59e0b;
-    }
-
-    .rating-summary-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
+    .modal-header h3 { margin: 0; font-size: 1.14rem; color: var(--royal); }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .photo-preview-lg { width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
 
     footer {
       text-align: center;
-      margin-top: 26px;
-      padding: 16px;
+      margin-top: 24px;
+      padding: 18px 12px;
       color: var(--muted);
       font-size: 0.88rem;
       border-top: 1px solid var(--border);
     }
 
-    @media (max-width: 960px) {
-      .main-grid {
+    .mobile-bottom-nav { display: none; }
+
+    @media (max-width: 980px) {
+      .primary-cards-grid {
         grid-template-columns: 1fr;
       }
       .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      .secondary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        padding: 14px 12px 92px;
+      }
+      .topbar {
+        padding: 16px;
+        border-radius: 18px;
+      }
+      .feature-card {
+        padding: 18px;
+        border-radius: 18px;
+      }
+      .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -4px 20px rgba(30, 58, 138, 0.08);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      }
+      .mobile-nav-btn {
+        color: var(--muted);
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 6px 2px;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        text-decoration: none;
+      }
+      .mobile-nav-btn.active {
+        color: var(--royal);
+        background: var(--royal-soft);
+        font-weight: 700;
+      }
+      .mobile-nav-btn .nav-ico {
+        font-size: 1.15rem;
+        line-height: 1.2;
+      }
     }
 
     @media (max-width: 560px) {
-      .med-card {
-        grid-template-columns: 1fr;
-      }
-      .form-row {
-        grid-template-columns: 1fr;
-      }
+      .med-card { grid-template-columns: 1fr; }
+      .med-photo-box { width: 100%; height: 88px; flex-direction: row; gap: 8px; }
+      .form-row { grid-template-columns: 1fr; }
+      .checkup-item { flex-direction: column; }
+      .secondary-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Top Header (Clean, no timer or backend status badge) -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">💊</div>
+        <div class="brand-icon" aria-hidden="true">🏥</div>
         <div>
           <h1>CareFamily Health</h1>
-          <p>Family Medication Tracker, Pill Verification &amp; Free Web Push Reminders</p>
+          <p>Warm Family Care — Today's Medications &amp; Upcoming Checkups</p>
         </div>
       </div>
       <div class="status-pills">
-        <span class="pill" id="clockPill">🕒 --:--:--</span>
-        <span class="pill" id="backendStatusPill">
-          <span class="dot"></span>
-          <span id="backendStatusText">Connecting...</span>
-        </span>
-        <button type="button" class="pill pill-btn" id="pushStatusPill">🔔 Web Push: Checking...</button>
-        <button type="button" class="pill pill-btn" id="profileScrollBtn">👤 Profile</button>
+        <a href="/profile.html" class="pill pill-btn" id="profileScrollBtn">👤 Profile</a>
         <button type="button" class="pill pill-btn" id="logoutBtn">🚪 Logout</button>
       </div>
     </header>
 
     <!-- Web Push Permission Banner -->
-    <div id="pushBanner" class="panel" style="display:none; padding:12px 18px; margin-bottom:16px; border-left:4px solid var(--primary); align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+    <div id="pushBanner" class="panel" style="display:none; padding:14px 20px; border-left:5px solid var(--royal); align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
       <div>
         <strong id="pushBannerTitle">🔔 Enable Instant Medicine Reminders</strong>
         <div id="pushBannerDesc" style="font-size:0.86rem; color:var(--muted);">
@@ -839,7 +928,7 @@
       <button type="button" class="btn btn-primary btn-sm" id="enablePushBtn">🔔 Enable Notifications</button>
     </div>
 
-    <!-- Summary Stats -->
+    <!-- Daily Summary Stats -->
     <section class="stats-grid" aria-label="Daily overview">
       <div class="stat-card">
         <div class="stat-label">Scheduled Doses</div>
@@ -851,20 +940,20 @@
       </div>
       <div class="stat-card">
         <div class="stat-label">Pending Doses</div>
-        <div class="stat-value" id="statPending" style="color: var(--warning);">0</div>
+        <div class="stat-value" id="statPending" style="color: #D97706;">0</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Upcoming Checkups</div>
-        <div class="stat-value" id="statCheckups" style="color: var(--accent);">0</div>
+        <div class="stat-value" id="statCheckups" style="color: var(--royal-mid);">0</div>
       </div>
     </section>
 
-    <!-- Family Member Tabs -->
+    <!-- Family Member Tabs & Quick Actions -->
     <div class="tabs-bar">
       <div class="tabs-list" id="familyTabs"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn btn-secondary" id="toggleAddFamilyBtn">+ Add Family</button>
-        <button class="btn btn-primary" id="openMedModalBtn">+ Add Medicine</button>
+        <button class="btn btn-secondary" id="refreshAllBtn">↻ Sync Now</button>
       </div>
     </div>
 
@@ -887,226 +976,109 @@
       <button type="button" class="btn btn-secondary btn-sm" id="cancelInlineFamilyBtn">Cancel</button>
     </form>
 
-    <!-- Main Two-Column Content -->
-    <main class="main-grid">
-      <!-- Left Column: Medications -->
-      <div>
-        <section class="panel">
-          <div class="panel-header">
+    <!-- Two Distinct, Large, Readable Primary Cards -->
+    <main class="primary-cards-grid">
+      <!-- Card 1: Today's Medication Schedule -->
+      <section class="feature-card" id="medScheduleSection">
+        <div class="feature-card-header">
+          <div class="feature-title-group">
+            <div class="feature-icon" aria-hidden="true">💊</div>
             <div>
-              <h2 class="panel-title">📋 Daily Medication Schedule</h2>
-              <p class="panel-subtitle" id="scheduleSubtitle">Automated Web Push reminders checked every minute in IST (Asia/Kolkata)</p>
+              <h2>Today's Medication Schedule</h2>
+              <p id="scheduleSubtitle">Mark doses taken, verify pill photos, or manage daily reminders</p>
             </div>
-            <button class="btn btn-secondary btn-sm" id="refreshAllBtn">↻ Sync Now</button>
           </div>
-          <div class="med-list" id="medList"></div>
-        </section>
+          <div class="feature-actions">
+            <a href="/medicines.html" class="btn btn-secondary btn-sm">Full View →</a>
+            <button type="button" class="btn btn-primary btn-sm" id="openMedModalBtn">+ Add Medicine</button>
+          </div>
+        </div>
+        <div class="med-list" id="medList"></div>
+      </section>
 
-        <!-- Customer Feedback & Support Form -->
-        <section class="panel" id="supportSection">
-          <div class="panel-header">
+      <!-- Card 2: Upcoming Checkups -->
+      <section class="feature-card checkups-feature" id="checkupsSection">
+        <div class="feature-card-header">
+          <div class="feature-title-group">
+            <div class="feature-icon" aria-hidden="true">🩺</div>
             <div>
-              <h2 class="panel-title">💬 Customer Feedback &amp; Support</h2>
-              <p class="panel-subtitle">Submit complaints, urgent alerts, or feedback for admin review</p>
+              <h2>Upcoming Checkups</h2>
+              <p>Doctor visits, lab tests &amp; multi-offset reminder alerts</p>
             </div>
           </div>
-
-          <form id="supportForm">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="supportCategory">Type</label>
-                <select id="supportCategory" class="form-control">
-                  <option value="Complaint">Complaint</option>
-                  <option value="Urgent Alert">Urgent Alert</option>
-                  <option value="Bug Report">Bug Report</option>
-                  <option value="General Feedback">General Feedback</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="supportEmail">Your Email (Optional for reply)</label>
-                <input type="email" id="supportEmail" class="form-control" placeholder="name@example.com" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="supportSubject">Subject</label>
-              <input type="text" id="supportSubject" class="form-control" placeholder="Brief summary of your complaint or alert" required />
-            </div>
-            <div class="form-group">
-              <label for="supportMessage">Details</label>
-              <textarea id="supportMessage" rows="3" class="form-control" placeholder="Describe the issue, complaint, or alert..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary" id="submitSupportBtn">📨 Submit Feedback / Alert</button>
-          </form>
-
-          <div class="api-response-box" id="supportResponse"></div>
-
-          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-              <strong id="supportListTitle" style="font-size:0.95rem;">📥 Support Submissions</strong>
-              <button type="button" class="btn btn-secondary btn-sm" id="refreshSupportBtn">Refresh</button>
-            </div>
-            <div class="log-list" id="supportTicketList"></div>
+          <div class="feature-actions">
+            <a href="/checkups.html" class="btn btn-secondary btn-sm">Full View →</a>
+            <button type="button" class="btn btn-primary btn-sm" id="openCheckupModalBtn">+ Add Checkup</button>
           </div>
-        </section>
-      </div>
-
-      <!-- Right Column: Checkups + Simulator + Delivery Log -->
-      <div>
-        <!-- Separate Upcoming Checkups Box -->
-        <section class="panel checkup-panel">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">🩺 Upcoming Checkups</h2>
-              <p class="panel-subtitle">Doctor visits &amp; lab tests for your family</p>
-            </div>
-            <button class="btn btn-secondary btn-sm" id="openCheckupModalBtn">+ Add Checkup</button>
-          </div>
-          <div id="checkupList"></div>
-        </section>
-
-        <!-- Web Push Alert Simulator -->
-        <section class="panel">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">🔔 Web Push Alert Simulator</h2>
-              <p class="panel-subtitle">Test free browser &amp; mobile push notifications</p>
-            </div>
-          </div>
-
-          <div id="pushModeNotice" class="api-response-box visible" style="margin-top:0; margin-bottom:12px;"></div>
-
-          <div class="form-group">
-            <label for="simMedSelect">Pre-fill from Schedule (Optional)</label>
-            <select id="simMedSelect" class="form-control"></select>
-          </div>
-
-          <div class="form-group">
-            <label for="simMessage">Push Notification Message</label>
-            <textarea id="simMessage" rows="3" class="form-control" placeholder="CareFamily Health Reminder..."></textarea>
-          </div>
-
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button type="button" class="btn btn-primary" id="sendTestPushBtn">🔔 Send Test Push Notification</button>
-            <button type="button" class="btn btn-secondary" id="simEnablePushBtn">✓ Enable Browser Alerts</button>
-          </div>
-
-          <div class="api-response-box" id="testPushResponse"></div>
-        </section>
-
-        <!-- Delivery Log -->
-        <section class="panel">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">📜 Push Notification Delivery Log</h2>
-              <p class="panel-subtitle">Shows automated cron Web Push alerts &amp; manual test pushes</p>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-secondary btn-sm" id="refreshLogsBtn">Refresh</button>
-              <button class="btn btn-danger btn-sm" id="clearLogsBtn">Clear</button>
-            </div>
-          </div>
-          <div class="log-list" id="deliveryLogList"></div>
-        </section>
-
-        <!-- App Rating & Review System -->
-        <section class="panel" id="ratingSection">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">⭐ Rate &amp; Review CareFamily Health</h2>
-              <p class="panel-subtitle">Share your experience with star ratings and feedback</p>
-            </div>
-            <span class="rating-summary-pill" id="ratingSummaryPill">★ 0.0 (0)</span>
-          </div>
-
-          <form id="reviewForm">
-            <input type="hidden" id="reviewRatingInput" value="5" />
-            <div class="form-group">
-              <label>Your Rating</label>
-              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Star rating">
-                  <button type="button" class="star-btn active" data-value="1" aria-label="1 star">★</button>
-                  <button type="button" class="star-btn active" data-value="2" aria-label="2 stars">★</button>
-                  <button type="button" class="star-btn active" data-value="3" aria-label="3 stars">★</button>
-                  <button type="button" class="star-btn active" data-value="4" aria-label="4 stars">★</button>
-                  <button type="button" class="star-btn active" data-value="5" aria-label="5 stars">★</button>
-                </div>
-                <span id="starRatingLabel" style="font-size:0.84rem; font-weight:600; color:var(--muted);">5 / 5 — Excellent!</span>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="reviewNameInput">Display Name (Optional)</label>
-              <input type="text" id="reviewNameInput" class="form-control" placeholder="Your name (optional)" maxlength="80" />
-            </div>
-
-            <div class="form-group">
-              <label for="reviewCommentInput">Review Feedback</label>
-              <textarea id="reviewCommentInput" rows="2" class="form-control" placeholder="Tell us what you like or what we can improve..." maxlength="1000"></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-primary" id="submitReviewBtn">⭐ Submit Rating &amp; Review</button>
-          </form>
-
-          <div class="api-response-box" id="reviewResponse"></div>
-
-          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-              <strong style="font-size:0.93rem;">🗣️ User Reviews</strong>
-              <button type="button" class="btn btn-secondary btn-sm" id="refreshReviewsBtn">Refresh</button>
-            </div>
-            <div class="log-list" id="reviewList"></div>
-          </div>
-        </section>
-
-        <!-- Private User Profile & Contact Details -->
-        <section class="panel" id="profileSection" style="border-top: 4px solid var(--primary);">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">👤 My Profile &amp; Contact Details</h2>
-              <p class="panel-subtitle">Private to your signed-in account — contact details stay masked on screen</p>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" id="editProfileBtn">✏️ Edit Contact</button>
-          </div>
-
-          <div id="profileMaskedView"></div>
-
-          <form id="profileForm" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);" autocomplete="off">
-            <div class="form-group">
-              <label for="profileDisplayNameInput">Display Name</label>
-              <input type="text" id="profileDisplayNameInput" class="form-control" placeholder="Your name" maxlength="80" />
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="profileEmailInput">Email Address (Private)</label>
-                <input type="email" id="profileEmailInput" class="form-control" placeholder="name@example.com" maxlength="120" />
-              </div>
-              <div class="form-group">
-                <label for="profilePhoneInput">Phone Number (Private)</label>
-                <input type="tel" id="profilePhoneInput" class="form-control" placeholder="+91XXXXXXXXXX" maxlength="24" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="profileEmergencyInput">Emergency / Care Note (Optional)</label>
-              <input type="text" id="profileEmergencyInput" class="form-control" placeholder="e.g. Preferred contact hours or blood group" maxlength="240" />
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
-              <button type="button" class="btn btn-danger btn-sm" id="clearProfileBtn">🗑️ Clear Contact Data</button>
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-secondary btn-sm" id="cancelProfileBtn">Cancel</button>
-                <button type="submit" class="btn btn-primary btn-sm" id="saveProfileBtn">🔒 Save Privately</button>
-              </div>
-            </div>
-          </form>
-
-          <div class="api-response-box" id="profileResponse"></div>
-        </section>
-      </div>
+        </div>
+        <div id="checkupList"></div>
+      </section>
     </main>
+
+    <!-- Dedicated Care Tools Navigation Strip -->
+    <div class="hub-heading">
+      <h3>More Care Tools &amp; Dedicated Pages</h3>
+      <span>Open isolated views for alerts, help desk, ratings, and profile security</span>
+    </div>
+    <section class="secondary-grid" id="hubNavGrid" aria-label="Additional workspaces">
+      <a href="/notifications.html" class="quick-tile" id="hubCardNotifications">
+        <div class="quick-tile-top">
+          <div class="quick-tile-ico" aria-hidden="true">🔔</div>
+          <span class="quick-tile-badge" id="hubPushBadge">0 logs</span>
+        </div>
+        <div>
+          <strong>Web Push &amp; Logs</strong>
+          <span class="desc">Test push alerts &amp; view delivery stream</span>
+        </div>
+      </a>
+
+      <a href="/support.html" class="quick-tile" id="hubCardSupport">
+        <div class="quick-tile-top">
+          <div class="quick-tile-ico" aria-hidden="true">💬</div>
+          <span class="quick-tile-badge" id="hubSupportBadge">0 tickets</span>
+        </div>
+        <div>
+          <strong>Feedback &amp; Support</strong>
+          <span class="desc">Send complaints, alerts, or review inbox</span>
+        </div>
+      </a>
+
+      <a href="/reviews.html" class="quick-tile" id="hubCardReviews">
+        <div class="quick-tile-top">
+          <div class="quick-tile-ico" aria-hidden="true">⭐</div>
+          <span class="quick-tile-badge" id="hubReviewsBadge">★ 0.0</span>
+        </div>
+        <div>
+          <strong>Ratings &amp; Reviews</strong>
+          <span class="desc">Rate CareFamily Health &amp; read feedback</span>
+        </div>
+      </a>
+
+      <a href="/profile.html" class="quick-tile" id="hubCardProfile">
+        <div class="quick-tile-top">
+          <div class="quick-tile-ico" aria-hidden="true">👤</div>
+          <span class="quick-tile-badge" id="hubProfileBadge">🔒 Masked</span>
+        </div>
+        <div>
+          <strong>My Profile Vault</strong>
+          <span class="desc">Manage private phone &amp; email safely</span>
+        </div>
+      </a>
+    </section>
 
     <footer>
       © 2026 CareFamily Health. Published by Bikkumalla charan
     </footer>
   </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+    <a href="/" class="mobile-nav-btn active"><span class="nav-ico" aria-hidden="true">🏠</span><span>Dashboard</span></a>
+    <a href="/medicines.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">💊</span><span>Meds</span></a>
+    <a href="/checkups.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🩺</span><span>Checkups</span></a>
+    <a href="/notifications.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🔔</span><span>Alerts</span></a>
+    <a href="/profile.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">👤</span><span>Profile</span></a>
+  </nav>
 
   <!-- Add / Edit Medicine Modal -->
   <div class="modal-backdrop" id="medModalBackdrop" role="dialog" aria-modal="true">
@@ -1174,36 +1146,6 @@
     </div>
   </div>
 
-  <!-- Add Family Member Modal -->
-  <div class="modal-backdrop" id="memberModalBackdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Add Family Member</h3>
-        <button class="btn btn-secondary btn-sm" type="button" onclick="closeModal('memberModalBackdrop')">✕</button>
-      </div>
-      <form id="memberForm">
-        <div class="form-group">
-          <label for="memberNameInput">Name</label>
-          <input type="text" id="memberNameInput" class="form-control" placeholder="Enter family member name" required />
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="memberRelationInput">Relation (Optional)</label>
-            <input type="text" id="memberRelationInput" class="form-control" placeholder="e.g. Mother, Father, Self" />
-          </div>
-          <div class="form-group">
-            <label for="memberAgeInput">Age (Optional)</label>
-            <input type="number" id="memberAgeInput" class="form-control" min="0" max="120" placeholder="72" />
-          </div>
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('memberModalBackdrop')">Cancel</button>
-          <button type="submit" class="btn btn-primary">Add Member</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Add / Edit Checkup Modal -->
   <div class="modal-backdrop" id="checkupModalBackdrop" role="dialog" aria-modal="true">
     <div class="modal">
@@ -1254,12 +1196,7 @@
               <input type="checkbox" class="chk-offset-box" value="0" /> At time
             </label>
           </div>
-          <input
-            type="text"
-            id="checkupCustomOffsetsInput"
-            class="form-control"
-            placeholder="Extra custom minutes before (optional, e.g. 15, 360)"
-          />
+          <input type="text" id="checkupCustomOffsetsInput" class="form-control" placeholder="Extra custom minutes before (optional, e.g. 15, 360)" />
         </div>
         <div class="form-group">
           <label for="checkupNotesInput">Preparation Notes</label>
@@ -1284,233 +1221,22 @@
     </div>
   </div>
 
+  <script src="/app-shared.js"></script>
   <script>
-    const STORAGE_KEY = 'carefamily_health_state_v3';
-    const isFileProtocol = window.location.protocol === 'file:';
+    const state = CF.state;
 
-    const state = {
-      backendOnline: false,
-      activeMemberId: 'all',
-      editingMemberId: null,
-      familyMembers: [],
-      schedules: [],
-      checkups: [],
-      logs: [],
-      supportTickets: [],
-      appReviews: [],
-      reviewSummary: { total: 0, average: 0, breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } },
-      myProfile: { username: '', displayName: '', maskedEmail: '', maskedPhone: '', hasEmail: false, hasPhone: false, emergencyNote: '', updatedAt: null },
-      config: { webPushEnabled: false, pushSubscriptionCount: 0, storageMode: 'json', isAdmin: false, currentUser: '', supportEmailConfigured: false },
-      pendingPhotoDataUrl: null,
-    };
-
-    function getDefaultLocalState() {
-      return {
-        familyMembers: [],
-        schedules: [],
-        checkups: [],
-        logs: [],
-        supportTickets: [],
-        appReviews: [],
-      };
-    }
-
-    function saveLocalFallback() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            familyMembers: state.familyMembers,
-            schedules: state.schedules,
-            checkups: state.checkups,
-            logs: state.logs,
-            supportTickets: state.supportTickets,
-            appReviews: state.appReviews,
-          })
-        );
-      } catch (err) {
-        console.warn('localStorage save warning:', err);
-      }
-    }
-
-    function loadLocalFallback() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.familyMembers = parsed.familyMembers || [];
-          state.schedules = parsed.schedules || [];
-          state.checkups = parsed.checkups || [];
-          state.logs = parsed.logs || [];
-          state.supportTickets = parsed.supportTickets || [];
-          state.appReviews = parsed.appReviews || [];
-          return;
-        }
-      } catch (err) {
-        console.warn('localStorage parse warning:', err);
-      }
-      const seed = getDefaultLocalState();
-      state.familyMembers = seed.familyMembers;
-      state.schedules = seed.schedules;
-      state.checkups = seed.checkups;
-      state.logs = seed.logs;
-      state.supportTickets = seed.supportTickets || [];
-      state.appReviews = seed.appReviews || [];
-      saveLocalFallback();
-    }
-
-    async function apiFetch(url, options = {}) {
-      if (isFileProtocol) {
-        throw new Error('Static file:// mode');
-      }
-      const res = await fetch(url, {
-        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-        ...options,
-      });
-      if (res.status === 401) {
-        window.location.href = '/login.html';
-        throw new Error('Unauthorized');
-      }
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
-      return data;
-    }
-
-    async function loadFromBackendOrFallback() {
-      try {
-        const data = await apiFetch('/api/schedules');
-        state.backendOnline = true;
-        state.familyMembers = data.familyMembers || [];
-        state.schedules = data.schedules || [];
-        state.checkups = data.checkups || [];
-        state.logs = data.logs || [];
-        state.supportTickets = data.supportTickets || [];
-        state.appReviews = data.appReviews || [];
-        state.reviewSummary = data.reviewSummary || computeLocalReviewSummary(state.appReviews);
-        state.myProfile = data.myProfile || state.myProfile;
-        state.config = data.config || { webPushEnabled: false, pushSubscriptionCount: 0 };
-        saveLocalFallback();
-      } catch (err) {
-        if (err && err.message === 'Unauthorized') return;
-        state.backendOnline = false;
-        loadLocalFallback();
-      }
-      renderAll();
-    }
-
-    async function refreshLogsOnly() {
-      if (!state.backendOnline) return;
-      try {
-        const data = await apiFetch('/api/logs');
-        state.logs = data.logs || [];
-        if (data.config) state.config = { ...state.config, ...data.config };
-        saveLocalFallback();
-        renderDeliveryLogs();
-        renderHeaderStatus();
-      } catch (err) {
-        // Keep current state silently during periodic polling
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getMemberById(id) {
-      return state.familyMembers.find((m) => m.id === id) || null;
-    }
-
-    const TELUGU_MEAL_MAP = {
-      'Before Breakfast': 'టిఫిన్ ముందు',
-      'After Breakfast': 'టిఫిన్ తర్వాత',
-      'Before Lunch': 'మధ్యాహ్న భోజనం ముందు',
-      'After Lunch': 'మధ్యాహ్న భోజనం తర్వాత',
-      'Before Dinner': 'రాత్రి భోజనం ముందు',
-      'After Dinner': 'రాత్రి భోజనం తర్వాత',
-      Bedtime: 'నిద్రవేళలో',
-      Anytime: 'ఏ సమయంలోనైనా',
-    };
-
-    function formatTimeInTelugu(hhmm) {
-      const match = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
-      if (!match) return String(hhmm || '');
-      const hour = Number(match[1]);
-      const minute = match[2];
-      let period = 'రాత్రి';
-      if (hour >= 4 && hour < 12) period = 'ఉదయం';
-      else if (hour >= 12 && hour < 16) period = 'మధ్యాహ్నం';
-      else if (hour >= 16 && hour < 20) period = 'సాయంత్రం';
-      const hour12 = hour % 12 === 0 ? 12 : hour % 12;
-      return `${period} ${hour12}:${minute} గంటలకు`;
-    }
-
-    function buildReminderText(med) {
-      const member = getMemberById(med.memberId);
-      const who = member ? member.name : 'కుటుంబ సభ్యుడు';
-      const details = [];
-      if (med.dosage) details.push(med.dosage);
-      if (med.mealInstruction) {
-        details.push(TELUGU_MEAL_MAP[med.mealInstruction] || med.mealInstruction);
-      }
-      const medLine = details.length > 0 ? `${med.medicineName} (${details.join(' - ')})` : med.medicineName;
-      const teluguTime = formatTimeInTelugu(med.reminderTime);
-      return `🏥 CareFamily Health రిమైండర్: ${who} గారు ${medLine} మందు వేసుకోవాల్సిన సమయం (${teluguTime}) అయింది.`;
-    }
-
-    // Clock
-    function updateClock() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      document.getElementById('clockPill').textContent = `🕒 ${hh}:${mm}:${ss}`;
-    }
-
-    function renderHeaderStatus() {
-      const pill = document.getElementById('backendStatusPill');
-      const text = document.getElementById('backendStatusText');
-      const notice = document.getElementById('pushModeNotice');
-
-      if (state.backendOnline) {
-        pill.classList.remove('offline');
-        const dbLabel = state.config.storageMode === 'mongodb' ? 'MongoDB' : 'Local JSON';
-        text.textContent = `Backend Connected (${dbLabel})`;
-
-        if (state.config.webPushEnabled) {
-          const count = Number(state.config.pushSubscriptionCount || 0);
-          notice.className = 'api-response-box visible ok';
-          notice.textContent =
-            count > 0
-              ? `Free Web Push Active (${count} subscribed device${count === 1 ? '' : 's'}). Scheduled medication reminders fire automatically every minute.`
-              : 'Web Push Ready (VAPID enabled). Allow notifications in your browser to receive free automated reminders.';
-        } else {
-          notice.className = 'api-response-box visible err';
-          notice.textContent =
-            'Web Push is disabled on the server. Add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in .env and restart node server.js.';
-        }
-      } else {
-        pill.classList.add('offline');
-        text.textContent = 'Static Mode (localStorage)';
-        updatePushUi('🔔 Web Push: Offline', false);
-        notice.className = 'api-response-box visible err';
-        notice.textContent =
-          'Server is offline (Static Mode). Start "node server.js" to receive automated Web Push reminders.';
-      }
+    function formatCheckupOffsetShort(mins) {
+      if (mins === 0) return 'At time';
+      if (mins % 60 === 0) return `-${mins / 60}h`;
+      return `-${mins}m`;
     }
 
     function renderStats() {
-      const meds = filteredSchedules();
+      const meds = CF.filteredSchedules();
       const total = meds.length;
       const taken = meds.filter((m) => m.takenToday).length;
       const pending = total - taken;
-      const checkups = filteredCheckups().filter((c) => !c.completed).length;
+      const checkups = CF.filteredCheckups().filter((c) => !c.completed).length;
 
       document.getElementById('statTotal').textContent = total;
       document.getElementById('statTaken').textContent = taken;
@@ -1518,170 +1244,9 @@
       document.getElementById('statCheckups').textContent = checkups;
     }
 
-    function filteredSchedules() {
-      const list =
-        state.activeMemberId === 'all'
-          ? state.schedules
-          : state.schedules.filter((s) => s.memberId === state.activeMemberId);
-      return [...list].sort((a, b) => String(a.reminderTime).localeCompare(String(b.reminderTime)));
-    }
-
-    function filteredCheckups() {
-      const list =
-        state.activeMemberId === 'all'
-          ? state.checkups
-          : state.checkups.filter((c) => c.memberId === state.activeMemberId);
-      return [...list].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
-    }
-
-    function renderFamilyTabs() {
-      const container = document.getElementById('familyTabs');
-      const allPending = state.schedules.filter((s) => !s.takenToday).length;
-
-      let html = `
-        <button class="tab-btn ${state.activeMemberId === 'all' ? 'active' : ''}" data-member-id="all">
-          👨‍👩‍👧 All Family <span class="tab-count">${allPending} due</span>
-        </button>
-      `;
-
-      for (const member of state.familyMembers) {
-        const pendingCount = state.schedules.filter((s) => s.memberId === member.id && !s.takenToday).length;
-        const isActive = state.activeMemberId === member.id;
-        if (state.editingMemberId === member.id) {
-          html += `
-            <div class="member-tab-chip ${isActive ? 'active' : ''}">
-              <input
-                type="text"
-                class="inline-rename-input"
-                id="inlineRenameInput"
-                value="${escapeHtml(member.name)}"
-                aria-label="Rename family member"
-              />
-              <button type="button" class="tab-icon-btn js-save-rename" data-id="${escapeHtml(member.id)}" title="Save name">✓</button>
-              <button type="button" class="tab-icon-btn js-cancel-rename" title="Cancel">✕</button>
-            </div>
-          `;
-        } else {
-          html += `
-            <div class="member-tab-chip ${isActive ? 'active' : ''}">
-              <button type="button" class="member-tab-select" data-member-id="${escapeHtml(member.id)}">
-                <span>${escapeHtml(member.name)}</span>
-                <span class="tab-count">${pendingCount}</span>
-              </button>
-              <button type="button" class="tab-icon-btn js-edit-member" data-id="${escapeHtml(member.id)}" title="Rename member">✏️</button>
-              <button type="button" class="tab-icon-btn js-delete-member" data-id="${escapeHtml(member.id)}" title="Delete member">✕</button>
-            </div>
-          `;
-        }
-      }
-
-      container.innerHTML = html;
-
-      container.querySelectorAll('[data-member-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activeMemberId = btn.dataset.memberId;
-          state.editingMemberId = null;
-          renderAll();
-        });
-      });
-
-      container.querySelectorAll('.js-edit-member').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          state.editingMemberId = btn.dataset.id;
-          renderFamilyTabs();
-          const input = document.getElementById('inlineRenameInput');
-          if (input) {
-            input.focus();
-            input.select();
-            input.addEventListener('keydown', (ev) => {
-              if (ev.key === 'Enter') {
-                ev.preventDefault();
-                saveInlineMemberRename(btn.dataset.id, input.value);
-              } else if (ev.key === 'Escape') {
-                state.editingMemberId = null;
-                renderFamilyTabs();
-              }
-            });
-          }
-        });
-      });
-
-      container.querySelectorAll('.js-save-rename').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const input = document.getElementById('inlineRenameInput');
-          saveInlineMemberRename(btn.dataset.id, input ? input.value : '');
-        });
-      });
-
-      container.querySelectorAll('.js-cancel-rename').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.editingMemberId = null;
-          renderFamilyTabs();
-        });
-      });
-
-      container.querySelectorAll('.js-delete-member').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          deleteMember(btn.dataset.id);
-        });
-      });
-    }
-
-    async function saveInlineMemberRename(id, rawName) {
-      const cleanName = String(rawName || '').trim();
-      if (!cleanName) {
-        alert('Please enter a family member name.');
-        return;
-      }
-      const member = getMemberById(id);
-      if (!member) return;
-
-      try {
-        if (state.backendOnline) {
-          const updated = await apiFetch(`/api/members/${encodeURIComponent(id)}`, {
-            method: 'PUT',
-            body: JSON.stringify({ name: cleanName }),
-          });
-          Object.assign(member, updated);
-        } else {
-          member.name = cleanName;
-        }
-      } catch (err) {
-        member.name = cleanName;
-      }
-
-      state.editingMemberId = null;
-      saveLocalFallback();
-      renderAll();
-    }
-
-    async function deleteMember(id) {
-      const member = getMemberById(id);
-      if (!member) return;
-      if (!confirm(`Remove "${member.name}" and their scheduled medicines/checkups?`)) return;
-
-      try {
-        if (state.backendOnline) {
-          await apiFetch(`/api/members/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        }
-      } catch (err) {
-        console.warn(err.message);
-      }
-      state.familyMembers = state.familyMembers.filter((m) => m.id !== id);
-      state.schedules = state.schedules.filter((s) => s.memberId !== id);
-      state.checkups = state.checkups.filter((c) => c.memberId !== id);
-      if (state.activeMemberId === id) {
-        state.activeMemberId = 'all';
-      }
-      saveLocalFallback();
-      renderAll();
-    }
-
     function renderSchedules() {
       const container = document.getElementById('medList');
-      const meds = filteredSchedules();
+      const meds = CF.filteredSchedules();
 
       if (meds.length === 0) {
         container.innerHTML =
@@ -1693,42 +1258,40 @@
 
       container.innerHTML = meds
         .map((med) => {
-          const member = getMemberById(med.memberId);
+          const member = CF.getMemberById(med.memberId);
           const memberName = member ? member.name : 'Family Member';
-
           return `
             <article class="med-card ${med.takenToday ? 'taken' : ''}">
-              <div class="med-photo-box" onclick="openVerifyModal('${escapeHtml(med.id)}')" title="Upload or verify pill photo">
+              <div class="med-photo-box" onclick="openVerifyModal('${CF.escapeHtml(med.id)}')" title="Upload or verify pill photo">
                 ${
                   med.photoDataUrl
-                    ? `<img src="${med.photoDataUrl}" alt="${escapeHtml(med.medicineName)}" />`
+                    ? `<img src="${med.photoDataUrl}" alt="${CF.escapeHtml(med.medicineName)}" />`
                     : `<span>📷<br/>Add Pill Photo</span>`
                 }
                 ${med.photoVerified ? `<span class="verified-badge">✓ Verified</span>` : ''}
               </div>
               <div>
-                <div class="med-top">
-                  <div>
-                    <h3 class="med-name">${escapeHtml(med.medicineName)}</h3>
-                    <div class="med-meta">
-                      <span class="badge badge-time">⏰ ${escapeHtml(med.reminderTime)}</span>
-                      <span class="badge">💊 ${escapeHtml(med.dosage)}</span>
-                      <span class="badge">🍽️ ${escapeHtml(med.mealInstruction)}</span>
-                      <span class="badge">👤 ${escapeHtml(memberName)}</span>
-                      ${med.lastSentDate ? `<span class="badge badge-sent">🔔 Push sent: ${escapeHtml(med.lastSentDate)}</span>` : ''}
-                    </div>
-                  </div>
+                <div class="med-title-row">
+                  <h3 class="med-name">${CF.escapeHtml(med.medicineName)}</h3>
+                  <span class="dose-status-badge ${med.takenToday ? 'taken' : 'upcoming'}">${med.takenToday ? '✓ Taken' : 'Upcoming Dose'}</span>
                 </div>
-                ${med.notes ? `<p class="med-notes">📝 ${escapeHtml(med.notes)}</p>` : ''}
+                <div class="med-meta">
+                  <span class="badge badge-time">⏰ ${CF.escapeHtml(med.reminderTime)}</span>
+                  <span class="badge">💊 ${CF.escapeHtml(med.dosage)}</span>
+                  <span class="badge">🍽️ ${CF.escapeHtml(med.mealInstruction)}</span>
+                  <span class="badge">👤 ${CF.escapeHtml(memberName)}</span>
+                  ${med.lastSentDate ? `<span class="badge badge-sent">🔔 Push sent: ${CF.escapeHtml(med.lastSentDate)}</span>` : ''}
+                </div>
+                ${med.notes ? `<p class="med-notes">📝 ${CF.escapeHtml(med.notes)}</p>` : ''}
                 <div class="med-actions">
-                  <button class="btn btn-sm btn-success ${med.takenToday ? 'is-taken' : ''}" onclick="toggleTaken('${escapeHtml(med.id)}')">
+                  <button class="btn btn-sm btn-success ${med.takenToday ? 'is-taken' : ''}" onclick="toggleTaken('${CF.escapeHtml(med.id)}')">
                     ${med.takenToday ? '✅ Taken Today (Undo)' : '☑️ Mark Taken'}
                   </button>
-                  <button class="btn btn-sm btn-secondary" onclick="openVerifyModal('${escapeHtml(med.id)}')">
+                  <button class="btn btn-sm btn-secondary" onclick="openVerifyModal('${CF.escapeHtml(med.id)}')">
                     🔍 ${med.photoVerified ? 'Photo Verified' : 'Verify Photo'}
                   </button>
-                  <button class="btn btn-sm btn-secondary" onclick="openEditMedModal('${escapeHtml(med.id)}')">✏️ Edit</button>
-                  <button class="btn btn-sm btn-danger" onclick="deleteMed('${escapeHtml(med.id)}')">🗑️</button>
+                  <button class="btn btn-sm btn-secondary" onclick="openEditMedModal('${CF.escapeHtml(med.id)}')">✏️ Edit</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteMed('${CF.escapeHtml(med.id)}')">🗑️</button>
                 </div>
               </div>
             </article>
@@ -1737,24 +1300,18 @@
         .join('');
     }
 
-    function formatCheckupOffsetShort(mins) {
-      if (mins === 0) return 'At time';
-      if (mins % 60 === 0) return `-${mins / 60}h`;
-      return `-${mins}m`;
-    }
-
     function renderCheckups() {
       const container = document.getElementById('checkupList');
-      const items = filteredCheckups();
+      const items = CF.filteredCheckups();
 
       if (items.length === 0) {
-        container.innerHTML = `<div class="empty-state">No upcoming checkups added yet.</div>`;
+        container.innerHTML = `<div class="empty-state">No upcoming checkups added yet. Click <strong>+ Add Checkup</strong> to schedule one.</div>`;
         return;
       }
 
       container.innerHTML = items
         .map((chk) => {
-          const member = getMemberById(chk.memberId);
+          const member = CF.getMemberById(chk.memberId);
           const offsets = Array.isArray(chk.reminderOffsetsMinutes) ? chk.reminderOffsetsMinutes : [1440, 120, 60];
           const sentOffsets = Array.isArray(chk.sentOffsets) ? chk.sentOffsets : [];
           const apptTime = chk.time || '10:00';
@@ -1762,27 +1319,27 @@
             .map((mins) => {
               const sentKey = `${chk.date} ${apptTime} @${mins}`;
               const wasSent = sentOffsets.includes(sentKey);
-              return `<span class="badge ${wasSent ? 'badge-sent' : ''}" style="font-size:0.72rem;">🔔 ${escapeHtml(formatCheckupOffsetShort(mins))}${wasSent ? ' ✓' : ''}</span>`;
+              return `<span class="badge ${wasSent ? 'badge-sent' : ''}" style="font-size:0.73rem;">🔔 ${CF.escapeHtml(formatCheckupOffsetShort(mins))}${wasSent ? ' ✓' : ''}</span>`;
             })
             .join('');
 
           return `
             <div class="checkup-item ${chk.completed ? 'done' : ''}">
               <div>
-                <strong>${escapeHtml(chk.title)}</strong>
-                <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">
-                  👤 ${escapeHtml(member ? member.name : 'Family')} • 📅 ${escapeHtml(chk.date)} at ${escapeHtml(apptTime)}
+                <strong style="font-size:1.02rem;">${CF.escapeHtml(chk.title)}</strong>
+                <div style="font-size:0.84rem; color:var(--muted); margin-top:3px;">
+                  👤 ${CF.escapeHtml(member ? member.name : 'Family')} • 📅 ${CF.escapeHtml(chk.date)} at ${CF.escapeHtml(apptTime)}
                 </div>
-                ${chk.doctor ? `<div style="font-size:0.82rem; color:var(--text);">🏥 ${escapeHtml(chk.doctor)}</div>` : ''}
-                ${chk.notes ? `<div style="font-size:0.8rem; color:var(--muted);">📝 ${escapeHtml(chk.notes)}</div>` : ''}
-                ${offsetBadges ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">${offsetBadges}</div>` : ''}
+                ${chk.doctor ? `<div style="font-size:0.84rem; color:var(--text); margin-top:2px;">🏥 ${CF.escapeHtml(chk.doctor)}</div>` : ''}
+                ${chk.notes ? `<div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">📝 ${CF.escapeHtml(chk.notes)}</div>` : ''}
+                ${offsetBadges ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">${offsetBadges}</div>` : ''}
               </div>
               <div style="display:flex; gap:6px; flex-shrink:0;">
-                <button class="btn btn-sm btn-success ${chk.completed ? 'is-taken' : ''}" onclick="toggleCheckup('${escapeHtml(chk.id)}')">
+                <button class="btn btn-sm btn-success ${chk.completed ? 'is-taken' : ''}" onclick="toggleCheckup('${CF.escapeHtml(chk.id)}')">
                   ${chk.completed ? '✓' : 'Done'}
                 </button>
-                <button class="btn btn-sm btn-secondary" onclick="openEditCheckupModal('${escapeHtml(chk.id)}')">✏️</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteCheckup('${escapeHtml(chk.id)}')">✕</button>
+                <button class="btn btn-sm btn-secondary" onclick="openEditCheckupModal('${CF.escapeHtml(chk.id)}')">✏️</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteCheckup('${CF.escapeHtml(chk.id)}')">✕</button>
               </div>
             </div>
           `;
@@ -1790,202 +1347,24 @@
         .join('');
     }
 
-    function renderSimulatorSelect() {
-      const select = document.getElementById('simMedSelect');
-      const prevVal = select.value;
-      const options = [
-        `<option value="">-- Custom Alert Message --</option>`,
-        ...state.schedules.map((m) => {
-          const member = getMemberById(m.memberId);
-          return `<option value="${escapeHtml(m.id)}">${escapeHtml(member ? member.name : 'Member')}: ${escapeHtml(m.medicineName)} (${escapeHtml(m.reminderTime)})</option>`;
-        }),
-      ];
-      select.innerHTML = options.join('');
-      if (prevVal && state.schedules.some((s) => s.id === prevVal)) {
-        select.value = prevVal;
-        applySimulatorPreset(prevVal);
-      } else if (state.schedules[0]) {
-        select.value = state.schedules[0].id;
-        applySimulatorPreset(state.schedules[0].id);
-      } else {
-        document.getElementById('simMessage').value = '';
-      }
-    }
-
-    function applySimulatorPreset(medId) {
-      const med = state.schedules.find((s) => s.id === medId);
-      if (!med) return;
-      document.getElementById('simMessage').value = buildReminderText(med);
-    }
-
-    function renderDeliveryLogs() {
-      const container = document.getElementById('deliveryLogList');
-      if (!state.logs || state.logs.length === 0) {
-        container.innerHTML = `<div class="empty-state">No push notifications logged yet. Click <strong>Send Test Push Notification</strong> or wait for a scheduled minute.</div>`;
-        return;
-      }
-
-      container.innerHTML = state.logs
-        .map((log) => {
-          const statusClass =
-            log.status === 'sent' ? 'status-sent' : log.status === 'failed' ? 'status-failed' : 'status-simulated';
-          const timeLabel = log.timestamp ? new Date(log.timestamp).toLocaleString() : '';
-          return `
-            <div class="log-entry">
-              <div class="log-header">
-                <span><strong>${escapeHtml(log.medicineName || 'Push Alert')}</strong> → ${escapeHtml(log.to || 'Subscribed devices')}</span>
-                <span class="status-chip ${statusClass}">${escapeHtml(log.status)}</span>
-              </div>
-              <div style="color:var(--text); margin-bottom:4px;">${escapeHtml(log.message)}</div>
-              <div style="font-size:0.75rem; color:var(--muted);">
-                ${escapeHtml(timeLabel)} • Channel: Web Push
-                ${log.error ? `• Error: <span style="color:var(--danger);">${escapeHtml(log.error)}</span>` : ''}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function renderSupportTickets() {
-      const container = document.getElementById('supportTicketList');
-      const titleEl = document.getElementById('supportListTitle');
-      const isAdmin = Boolean(state.config && state.config.isAdmin);
-      titleEl.textContent = isAdmin ? '🛡️ Admin Review Inbox (All Submissions)' : '📥 Your Submitted Feedback & Alerts';
-
-      if (!state.supportTickets || state.supportTickets.length === 0) {
-        container.innerHTML = `<div class="empty-state">No complaints or support alerts submitted yet.</div>`;
-        return;
-      }
-
-      container.innerHTML = state.supportTickets
-        .map((t) => {
-          const statusClass =
-            t.status === 'resolved'
-              ? 'status-sent'
-              : t.status === 'in-review'
-              ? 'status-simulated'
-              : 'status-failed';
-          const createdLabel = t.createdAt ? new Date(t.createdAt).toLocaleString() : '';
-          return `
-            <div class="log-entry">
-              <div class="log-header">
-                <span>
-                  <span class="badge" style="font-size:0.72rem; margin-right:4px;">${escapeHtml(t.category)}</span>
-                  <strong>${escapeHtml(t.subject)}</strong>
-                </span>
-                <span class="status-chip ${statusClass}">${escapeHtml(t.status || 'open')}</span>
-              </div>
-              <div style="color:var(--text); margin-bottom:5px;">${escapeHtml(t.message)}</div>
-              <div style="font-size:0.75rem; color:var(--muted); margin-bottom:${isAdmin ? '7px' : '0'};">
-                By: ${escapeHtml(t.submittedBy || 'user')}
-                ${t.contactEmail ? ` (${escapeHtml(t.contactEmail)})` : ''}
-                • ${escapeHtml(createdLabel)}
-                ${t.emailNote ? ` • ${escapeHtml(t.emailNote)}` : ''}
-              </div>
-              ${
-                isAdmin
-                  ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">
-                      <button type="button" class="btn btn-secondary btn-sm" onclick="updateSupportStatus('${escapeHtml(t.id)}', 'in-review')">👀 Mark In Review</button>
-                      <button type="button" class="btn btn-success btn-sm" onclick="updateSupportStatus('${escapeHtml(t.id)}', 'resolved')">✓ Resolve</button>
-                      <button type="button" class="btn btn-danger btn-sm" onclick="deleteSupportTicket('${escapeHtml(t.id)}')">🗑️</button>
-                    </div>`
-                  : ''
-              }
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function computeLocalReviewSummary(reviews = []) {
-      let sum = 0;
-      let total = 0;
-      for (const r of reviews) {
-        const val = Number(r && r.rating);
-        if (val >= 1 && val <= 5) {
-          sum += val;
-          total += 1;
-        }
-      }
-      return { total, average: total > 0 ? Number((sum / total).toFixed(1)) : 0 };
-    }
-
-    function renderReviews() {
-      const pill = document.getElementById('ratingSummaryPill');
-      const container = document.getElementById('reviewList');
-      const summary = state.reviewSummary && state.reviewSummary.total !== undefined
-        ? state.reviewSummary
-        : computeLocalReviewSummary(state.appReviews);
-
-      pill.textContent = summary.total > 0
-        ? `★ ${summary.average} (${summary.total} review${summary.total === 1 ? '' : 's'})`
-        : '★ No ratings yet';
-
-      if (!state.appReviews || state.appReviews.length === 0) {
-        container.innerHTML = `<div class="empty-state">No reviews yet. Be the first to rate CareFamily Health!</div>`;
-        return;
-      }
-
-      const isAdmin = Boolean(state.config && state.config.isAdmin);
-      const currentUser = (state.config && state.config.currentUser) || '';
-
-      container.innerHTML = state.appReviews
-        .map((r) => {
-          const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
-          const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '';
-          const canDelete = isAdmin || (currentUser && r.submittedBy === currentUser);
-          return `
-            <div class="log-entry">
-              <div class="log-header">
-                <span>
-                  <span style="color:#f59e0b; font-size:0.95rem; letter-spacing:1px;">${stars}</span>
-                  <strong style="margin-left:6px;">${escapeHtml(r.reviewerName || 'Caregiver')}</strong>
-                </span>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(dateStr)}</span>
-                  ${canDelete ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteReview('${escapeHtml(r.id)}')">🗑️</button>` : ''}
-                </div>
-              </div>
-              ${r.comment ? `<div style="color:var(--text); margin-top:3px;">${escapeHtml(r.comment)}</div>` : ''}
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function renderProfile() {
-      const container = document.getElementById('profileMaskedView');
-      const p = state.myProfile || {};
-      const userLabel = p.username || (state.config && state.config.currentUser) || 'Caregiver';
-
-      container.innerHTML = `
-        <div class="log-entry" style="background:#f8fbfa;">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:6px;">
-            <span><strong>Account:</strong> ${escapeHtml(userLabel)}${p.displayName ? ` (${escapeHtml(p.displayName)})` : ''}</span>
-            <span class="badge badge-sent">🔒 Private &amp; Masked</span>
-          </div>
-          <div style="font-size:0.86rem; color:var(--text); display:grid; gap:4px;">
-            <div>📧 <strong>Email:</strong> ${p.hasEmail ? escapeHtml(p.maskedEmail) : '<span style="color:var(--muted);">Not set</span>'}</div>
-            <div>📞 <strong>Phone:</strong> ${p.hasPhone ? escapeHtml(p.maskedPhone) : '<span style="color:var(--muted);">Not set</span>'}</div>
-            ${p.emergencyNote ? `<div>📝 <strong>Care Note:</strong> ${escapeHtml(p.emergencyNote)}</div>` : ''}
-          </div>
-          ${p.updatedAt ? `<div style="font-size:0.74rem; color:var(--muted); margin-top:6px;">Last updated: ${escapeHtml(new Date(p.updatedAt).toLocaleString())}</div>` : ''}
-        </div>
-      `;
+    function renderToolBadges() {
+      document.getElementById('hubPushBadge').textContent = `${(state.logs || []).length} logs`;
+      document.getElementById('hubSupportBadge').textContent = `${(state.supportTickets || []).length} tickets`;
+      const summary = state.reviewSummary;
+      document.getElementById('hubReviewsBadge').textContent =
+        summary && summary.total > 0 ? `★ ${summary.average} (${summary.total})` : 'No ratings';
+      const prof = state.myProfile || {};
+      document.getElementById('hubProfileBadge').textContent =
+        prof.hasEmail || prof.hasPhone ? '🔒 Saved' : '🔒 Private';
     }
 
     function renderAll() {
-      renderHeaderStatus();
+      CF.renderHeaderStatus();
       renderStats();
-      renderFamilyTabs();
+      CF.renderFamilyTabs(renderAll);
       renderSchedules();
       renderCheckups();
-      renderSimulatorSelect();
-      renderDeliveryLogs();
-      renderSupportTickets();
-      renderReviews();
-      renderProfile();
+      renderToolBadges();
     }
 
     // --- Actions ---
@@ -1993,10 +1372,9 @@
       const med = state.schedules.find((s) => s.id === id);
       if (!med) return;
       const nextTaken = !med.takenToday;
-
       try {
         if (state.backendOnline) {
-          const updated = await apiFetch(`/api/schedules/${encodeURIComponent(id)}`, {
+          const updated = await CF.apiFetch(`/api/schedules/${encodeURIComponent(id)}`, {
             method: 'PUT',
             body: JSON.stringify({ takenToday: nextTaken }),
           });
@@ -2009,7 +1387,7 @@
         med.takenToday = nextTaken;
         med.takenAt = nextTaken ? new Date().toISOString() : null;
       }
-      saveLocalFallback();
+      CF.saveLocalFallback();
       renderAll();
     }
 
@@ -2017,13 +1395,13 @@
       if (!confirm('Delete this medicine schedule?')) return;
       try {
         if (state.backendOnline) {
-          await apiFetch(`/api/schedules/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          await CF.apiFetch(`/api/schedules/${encodeURIComponent(id)}`, { method: 'DELETE' });
         }
       } catch (err) {
-        console.warn('Backend delete failed, updating locally:', err.message);
+        console.warn('Backend delete failed:', err.message);
       }
       state.schedules = state.schedules.filter((s) => s.id !== id);
-      saveLocalFallback();
+      CF.saveLocalFallback();
       renderAll();
     }
 
@@ -2033,7 +1411,7 @@
       const nextDone = !chk.completed;
       try {
         if (state.backendOnline) {
-          const updated = await apiFetch(`/api/checkups/${encodeURIComponent(id)}`, {
+          const updated = await CF.apiFetch(`/api/checkups/${encodeURIComponent(id)}`, {
             method: 'PUT',
             body: JSON.stringify({ completed: nextDone }),
           });
@@ -2044,40 +1422,27 @@
       } catch (err) {
         chk.completed = nextDone;
       }
-      saveLocalFallback();
+      CF.saveLocalFallback();
       renderAll();
     }
 
     async function deleteCheckup(id) {
       try {
         if (state.backendOnline) {
-          await apiFetch(`/api/checkups/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          await CF.apiFetch(`/api/checkups/${encodeURIComponent(id)}`, { method: 'DELETE' });
         }
       } catch (err) {
         console.warn(err.message);
       }
       state.checkups = state.checkups.filter((c) => c.id !== id);
-      saveLocalFallback();
+      CF.saveLocalFallback();
       renderAll();
     }
 
-    // --- Modals & Forms ---
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function populateMemberSelect(selectId, selectedId) {
-      const el = document.getElementById(selectId);
-      el.innerHTML = state.familyMembers
-        .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${m.relation ? ` (${escapeHtml(m.relation)})` : ''}</option>`)
-        .join('');
-      if (selectedId && state.familyMembers.some((m) => m.id === selectedId)) {
-        el.value = selectedId;
-      }
+    function openInlineAddFamily(focusInput = true) {
+      const bar = document.getElementById('inlineAddFamilyForm');
+      bar.classList.add('open');
+      if (focusInput) document.getElementById('inlineMemberNameInput').focus();
     }
 
     function setModalPhotoPreview(dataUrl) {
@@ -2095,14 +1460,6 @@
       }
     }
 
-    function openInlineAddFamily(focusInput = true) {
-      const bar = document.getElementById('inlineAddFamilyForm');
-      bar.classList.add('open');
-      if (focusInput) {
-        document.getElementById('inlineMemberNameInput').focus();
-      }
-    }
-
     function openAddMedModal() {
       if (state.familyMembers.length === 0) {
         openInlineAddFamily(true);
@@ -2113,12 +1470,12 @@
       document.getElementById('medForm').reset();
       document.getElementById('medIdInput').value = '';
       const defaultMemberId = state.activeMemberId !== 'all' ? state.activeMemberId : state.familyMembers[0]?.id;
-      populateMemberSelect('medMemberInput', defaultMemberId);
+      CF.populateMemberSelect('medMemberInput', defaultMemberId);
       const now = new Date();
       document.getElementById('medTimeInput').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       setModalPhotoPreview(null);
       document.getElementById('medPhotoVerifiedInput').checked = false;
-      openModal('medModalBackdrop');
+      CF.openModal('medModalBackdrop');
     }
 
     function openEditMedModal(id) {
@@ -2126,7 +1483,7 @@
       if (!med) return;
       document.getElementById('medModalTitle').textContent = 'Edit Medicine Reminder';
       document.getElementById('medIdInput').value = med.id;
-      populateMemberSelect('medMemberInput', med.memberId);
+      CF.populateMemberSelect('medMemberInput', med.memberId);
       document.getElementById('medNameInput').value = med.medicineName;
       document.getElementById('medDosageInput').value = med.dosage;
       document.getElementById('medTimeInput').value = med.reminderTime;
@@ -2134,7 +1491,7 @@
       document.getElementById('medNotesInput').value = med.notes || '';
       document.getElementById('medPhotoVerifiedInput').checked = Boolean(med.photoVerified);
       setModalPhotoPreview(med.photoDataUrl || null);
-      openModal('medModalBackdrop');
+      CF.openModal('medModalBackdrop');
     }
 
     function resizeImageFile(file, maxSize = 360) {
@@ -2147,8 +1504,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', 0.8));
           };
           img.onerror = reject;
@@ -2164,7 +1520,7 @@
       if (!med) return;
       const body = document.getElementById('verifyModalBody');
       body.innerHTML = `
-        <p style="margin-top:0;"><strong>${escapeHtml(med.medicineName)}</strong> — ${escapeHtml(med.dosage)} (${escapeHtml(med.mealInstruction)})</p>
+        <p style="margin-top:0;"><strong>${CF.escapeHtml(med.medicineName)}</strong> — ${CF.escapeHtml(med.dosage)} (${CF.escapeHtml(med.mealInstruction)})</p>
         ${
           med.photoDataUrl
             ? `<img src="${med.photoDataUrl}" class="photo-preview-lg" alt="Medicine strip" />`
@@ -2195,7 +1551,7 @@
         const payload = { photoDataUrl: uploadedDataUrl, photoVerified: true };
         try {
           if (state.backendOnline) {
-            const updated = await apiFetch(`/api/schedules/${encodeURIComponent(med.id)}`, {
+            const updated = await CF.apiFetch(`/api/schedules/${encodeURIComponent(med.id)}`, {
               method: 'PUT',
               body: JSON.stringify(payload),
             });
@@ -2206,16 +1562,54 @@
         } catch (err) {
           Object.assign(med, payload);
         }
-        saveLocalFallback();
-        closeModal('verifyModalBackdrop');
+        CF.saveLocalFallback();
+        CF.closeModal('verifyModalBackdrop');
         renderAll();
       });
 
-      openModal('verifyModalBackdrop');
+      CF.openModal('verifyModalBackdrop');
     }
 
-    // --- Event Listeners ---
+    function applyCheckupOffsetsToForm(offsets) {
+      const presetValues = new Set();
+      document.querySelectorAll('.chk-offset-box').forEach((cb) => {
+        const val = Number(cb.value);
+        presetValues.add(val);
+        cb.checked = offsets.includes(val);
+      });
+      const extra = offsets.filter((v) => !presetValues.has(v));
+      document.getElementById('checkupCustomOffsetsInput').value = extra.join(', ');
+    }
+
+    function readCheckupOffsetsFromForm() {
+      const set = new Set();
+      document.querySelectorAll('.chk-offset-box:checked').forEach((cb) => set.add(Number(cb.value)));
+      const customRaw = document.getElementById('checkupCustomOffsetsInput').value;
+      for (const token of String(customRaw || '').split(',')) {
+        const num = Number(token.trim());
+        if (Number.isInteger(num) && num >= 0 && num <= 43200) set.add(num);
+      }
+      return Array.from(set).sort((a, b) => b - a);
+    }
+
+    function openEditCheckupModal(id) {
+      const chk = state.checkups.find((c) => c.id === id);
+      if (!chk) return;
+      document.getElementById('checkupModalTitle').textContent = 'Edit Checkup';
+      document.getElementById('checkupIdInput').value = chk.id;
+      CF.populateMemberSelect('checkupMemberInput', chk.memberId);
+      document.getElementById('checkupTitleInput').value = chk.title || '';
+      document.getElementById('checkupDoctorInput').value = chk.doctor || '';
+      document.getElementById('checkupDateInput').value = chk.date || '';
+      document.getElementById('checkupTimeInput').value = chk.time || '10:00';
+      document.getElementById('checkupNotesInput').value = chk.notes || '';
+      const offsets = Array.isArray(chk.reminderOffsetsMinutes) ? chk.reminderOffsetsMinutes : [1440, 120, 60];
+      applyCheckupOffsetsToForm(offsets);
+      CF.openModal('checkupModalBackdrop');
+    }
+
     document.getElementById('openMedModalBtn').addEventListener('click', openAddMedModal);
+    document.getElementById('refreshAllBtn').addEventListener('click', () => CF.loadBackendState(renderAll));
 
     document.getElementById('medPhotoInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
@@ -2248,7 +1642,7 @@
         if (idx !== -1) {
           try {
             if (state.backendOnline) {
-              const updated = await apiFetch(`/api/schedules/${encodeURIComponent(id)}`, {
+              const updated = await CF.apiFetch(`/api/schedules/${encodeURIComponent(id)}`, {
                 method: 'PUT',
                 body: JSON.stringify(payload),
               });
@@ -2263,137 +1657,23 @@
       } else {
         try {
           if (state.backendOnline) {
-            const created = await apiFetch('/api/schedules', {
+            const created = await CF.apiFetch('/api/schedules', {
               method: 'POST',
               body: JSON.stringify(payload),
             });
             state.schedules.push(created);
           } else {
-            state.schedules.push({
-              id: `med-${Date.now()}`,
-              takenToday: false,
-              takenAt: null,
-              lastSentDate: null,
-              ...payload,
-            });
+            state.schedules.push({ id: `med-${Date.now()}`, takenToday: false, takenAt: null, lastSentDate: null, ...payload });
           }
         } catch (err) {
-          state.schedules.push({
-            id: `med-${Date.now()}`,
-            takenToday: false,
-            takenAt: null,
-            lastSentDate: null,
-            ...payload,
-          });
+          state.schedules.push({ id: `med-${Date.now()}`, takenToday: false, takenAt: null, lastSentDate: null, ...payload });
         }
       }
 
-      saveLocalFallback();
-      closeModal('medModalBackdrop');
+      CF.saveLocalFallback();
+      CF.closeModal('medModalBackdrop');
       renderAll();
     });
-
-    async function createFamilyMember(payload) {
-      try {
-        if (state.backendOnline) {
-          const created = await apiFetch('/api/members', {
-            method: 'POST',
-            body: JSON.stringify(payload),
-          });
-          state.familyMembers.push(created);
-          state.activeMemberId = created.id;
-        } else {
-          const localMember = { id: `mem-${Date.now()}`, ...payload };
-          state.familyMembers.push(localMember);
-          state.activeMemberId = localMember.id;
-        }
-      } catch (err) {
-        const localMember = { id: `mem-${Date.now()}`, ...payload };
-        state.familyMembers.push(localMember);
-        state.activeMemberId = localMember.id;
-      }
-
-      saveLocalFallback();
-      renderAll();
-    }
-
-    document.getElementById('toggleAddFamilyBtn').addEventListener('click', () => {
-      const bar = document.getElementById('inlineAddFamilyForm');
-      if (bar.classList.contains('open')) {
-        bar.classList.remove('open');
-      } else {
-        openInlineAddFamily(true);
-      }
-    });
-
-    document.getElementById('cancelInlineFamilyBtn').addEventListener('click', () => {
-      document.getElementById('inlineAddFamilyForm').reset();
-      document.getElementById('inlineAddFamilyForm').classList.remove('open');
-    });
-
-    document.getElementById('inlineAddFamilyForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('inlineMemberNameInput').value.trim();
-      const relation = document.getElementById('inlineMemberRelationInput').value.trim();
-      if (!name) return;
-
-      await createFamilyMember({ name, relation, age: null });
-      e.target.reset();
-      e.target.classList.remove('open');
-    });
-
-    document.getElementById('memberForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        name: document.getElementById('memberNameInput').value.trim(),
-        relation: document.getElementById('memberRelationInput').value.trim(),
-        age: document.getElementById('memberAgeInput').value ? Number(document.getElementById('memberAgeInput').value) : null,
-      };
-      await createFamilyMember(payload);
-      closeModal('memberModalBackdrop');
-    });
-
-    function applyCheckupOffsetsToForm(offsets) {
-      const presetValues = new Set();
-      document.querySelectorAll('.chk-offset-box').forEach((cb) => {
-        const val = Number(cb.value);
-        presetValues.add(val);
-        cb.checked = offsets.includes(val);
-      });
-      const extra = offsets.filter((v) => !presetValues.has(v));
-      document.getElementById('checkupCustomOffsetsInput').value = extra.join(', ');
-    }
-
-    function readCheckupOffsetsFromForm() {
-      const set = new Set();
-      document.querySelectorAll('.chk-offset-box:checked').forEach((cb) => {
-        set.add(Number(cb.value));
-      });
-      const customRaw = document.getElementById('checkupCustomOffsetsInput').value;
-      for (const token of String(customRaw || '').split(',')) {
-        const num = Number(token.trim());
-        if (Number.isInteger(num) && num >= 0 && num <= 43200) {
-          set.add(num);
-        }
-      }
-      return Array.from(set).sort((a, b) => b - a);
-    }
-
-    function openEditCheckupModal(id) {
-      const chk = state.checkups.find((c) => c.id === id);
-      if (!chk) return;
-      document.getElementById('checkupModalTitle').textContent = 'Edit Checkup';
-      document.getElementById('checkupIdInput').value = chk.id;
-      populateMemberSelect('checkupMemberInput', chk.memberId);
-      document.getElementById('checkupTitleInput').value = chk.title || '';
-      document.getElementById('checkupDoctorInput').value = chk.doctor || '';
-      document.getElementById('checkupDateInput').value = chk.date || '';
-      document.getElementById('checkupTimeInput').value = chk.time || '10:00';
-      document.getElementById('checkupNotesInput').value = chk.notes || '';
-      const offsets = Array.isArray(chk.reminderOffsetsMinutes) ? chk.reminderOffsetsMinutes : [1440, 120, 60];
-      applyCheckupOffsetsToForm(offsets);
-      openModal('checkupModalBackdrop');
-    }
 
     document.getElementById('openCheckupModalBtn').addEventListener('click', () => {
       if (state.familyMembers.length === 0) {
@@ -2405,11 +1685,11 @@
       document.getElementById('checkupForm').reset();
       document.getElementById('checkupIdInput').value = '';
       const defaultMemberId = state.activeMemberId !== 'all' ? state.activeMemberId : state.familyMembers[0]?.id;
-      populateMemberSelect('checkupMemberInput', defaultMemberId);
+      CF.populateMemberSelect('checkupMemberInput', defaultMemberId);
       document.getElementById('checkupDateInput').value = new Date().toISOString().slice(0, 10);
       document.getElementById('checkupTimeInput').value = '10:00';
       applyCheckupOffsetsToForm([1440, 120, 60]);
-      openModal('checkupModalBackdrop');
+      CF.openModal('checkupModalBackdrop');
     });
 
     document.getElementById('checkupForm').addEventListener('submit', async (e) => {
@@ -2430,7 +1710,7 @@
         if (idx !== -1) {
           try {
             if (state.backendOnline) {
-              const updated = await apiFetch(`/api/checkups/${encodeURIComponent(id)}`, {
+              const updated = await CF.apiFetch(`/api/checkups/${encodeURIComponent(id)}`, {
                 method: 'PUT',
                 body: JSON.stringify(payload),
               });
@@ -2445,7 +1725,7 @@
       } else {
         try {
           if (state.backendOnline) {
-            const created = await apiFetch('/api/checkups', {
+            const created = await CF.apiFetch('/api/checkups', {
               method: 'POST',
               body: JSON.stringify(payload),
             });
@@ -2458,510 +1738,25 @@
         }
       }
 
-      saveLocalFallback();
-      closeModal('checkupModalBackdrop');
+      CF.saveLocalFallback();
+      CF.closeModal('checkupModalBackdrop');
       renderAll();
     });
 
-    // Simulator events
-    document.getElementById('simMedSelect').addEventListener('change', (e) => {
-      if (e.target.value) applySimulatorPreset(e.target.value);
-    });
-
-    async function refreshSupportTickets() {
-      if (!state.backendOnline) return;
-      try {
-        const data = await apiFetch('/api/support');
-        state.supportTickets = data.tickets || [];
-        state.config.isAdmin = Boolean(data.isAdmin);
-        saveLocalFallback();
-        renderSupportTickets();
-      } catch (err) {
-        console.warn(err.message);
-      }
-    }
-
-    async function updateSupportStatus(id, status) {
-      try {
-        if (state.backendOnline) {
-          const updated = await apiFetch(`/api/support/${encodeURIComponent(id)}`, {
-            method: 'PUT',
-            body: JSON.stringify({ status }),
-          });
-          const idx = state.supportTickets.findIndex((t) => t.id === id);
-          if (idx !== -1) state.supportTickets[idx] = updated;
-          saveLocalFallback();
-          renderSupportTickets();
-        }
-      } catch (err) {
-        alert(err.message || 'Unable to update support ticket.');
-      }
-    }
-
-    async function deleteSupportTicket(id) {
-      if (!confirm('Delete this support submission?')) return;
-      try {
-        if (state.backendOnline) {
-          await apiFetch(`/api/support/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        }
-        state.supportTickets = state.supportTickets.filter((t) => t.id !== id);
-        saveLocalFallback();
-        renderSupportTickets();
-      } catch (err) {
-        alert(err.message || 'Unable to delete support ticket.');
-      }
-    }
-
-    document.getElementById('supportForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submitSupportBtn');
-      const box = document.getElementById('supportResponse');
-      const payload = {
-        category: document.getElementById('supportCategory').value,
-        contactEmail: document.getElementById('supportEmail').value.trim(),
-        subject: document.getElementById('supportSubject').value.trim(),
-        message: document.getElementById('supportMessage').value.trim(),
-      };
-
-      btn.disabled = true;
-      btn.textContent = 'Submitting...';
-      box.className = 'api-response-box visible';
-      box.textContent = 'Submitting your feedback / alert...';
-
-      try {
-        if (state.backendOnline) {
-          const res = await apiFetch('/api/support', {
-            method: 'POST',
-            body: JSON.stringify(payload),
-          });
-          state.supportTickets.unshift(res.ticket);
-          box.className = 'api-response-box visible ok';
-          box.textContent = `Submitted (${res.ticket.category}): ${res.ticket.emailNote || 'Saved for admin review.'}`;
-        } else {
-          state.supportTickets.unshift({
-            id: `sup-${Date.now()}`,
-            ...payload,
-            submittedBy: 'offline-user',
-            status: 'open',
-            createdAt: new Date().toISOString(),
-            emailNote: 'Saved locally (backend offline).',
-          });
-          box.className = 'api-response-box visible ok';
-          box.textContent = 'Saved locally (start node server.js to sync for admin review).';
-        }
-        saveLocalFallback();
-        e.target.reset();
-        renderSupportTickets();
-        await refreshLogsOnly();
-      } catch (err) {
-        box.className = 'api-response-box visible err';
-        box.textContent = `Failed to submit: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '📨 Submit Feedback / Alert';
-      }
-    });
-
-    document.getElementById('refreshSupportBtn').addEventListener('click', refreshSupportTickets);
-
-    // --- App Rating & Review Events ---
-    const STAR_LABELS = {
-      1: '1 / 5 — Needs Work',
-      2: '2 / 5 — Fair',
-      3: '3 / 5 — Good',
-      4: '4 / 5 — Great',
-      5: '5 / 5 — Excellent!',
-    };
-
-    function setSelectedStars(val) {
-      const rating = Math.max(1, Math.min(5, Number(val) || 5));
-      document.getElementById('reviewRatingInput').value = String(rating);
-      document.getElementById('starRatingLabel').textContent = STAR_LABELS[rating];
-      document.querySelectorAll('#starPicker .star-btn').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.value) <= rating);
-      });
-    }
-
-    document.querySelectorAll('#starPicker .star-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setSelectedStars(btn.dataset.value));
-    });
-
-    async function refreshReviews() {
-      if (!state.backendOnline) return;
-      try {
-        const data = await apiFetch('/api/reviews');
-        state.appReviews = data.reviews || [];
-        state.reviewSummary = data.summary || computeLocalReviewSummary(state.appReviews);
-        state.config.isAdmin = Boolean(data.isAdmin);
-        state.config.currentUser = data.currentUser || state.config.currentUser;
-        saveLocalFallback();
-        renderReviews();
-      } catch (err) {
-        console.warn(err.message);
-      }
-    }
-
-    async function deleteReview(id) {
-      if (!confirm('Delete this review?')) return;
-      try {
-        if (state.backendOnline) {
-          const data = await apiFetch(`/api/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' });
-          state.reviewSummary = data.summary || state.reviewSummary;
-        }
-        state.appReviews = state.appReviews.filter((r) => r.id !== id);
-        if (!state.backendOnline) {
-          state.reviewSummary = computeLocalReviewSummary(state.appReviews);
-        }
-        saveLocalFallback();
-        renderReviews();
-      } catch (err) {
-        alert(err.message || 'Unable to delete review.');
-      }
-    }
-
-    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submitReviewBtn');
-      const box = document.getElementById('reviewResponse');
-      const payload = {
-        rating: Number(document.getElementById('reviewRatingInput').value || 5),
-        reviewerName: document.getElementById('reviewNameInput').value.trim(),
-        comment: document.getElementById('reviewCommentInput').value.trim(),
-      };
-
-      btn.disabled = true;
-      btn.textContent = 'Submitting...';
-
-      try {
-        if (state.backendOnline) {
-          const data = await apiFetch('/api/reviews', {
-            method: 'POST',
-            body: JSON.stringify(payload),
-          });
-          state.appReviews.unshift(data.review);
-          state.reviewSummary = data.summary;
-        } else {
-          state.appReviews.unshift({
-            id: `rev-${Date.now()}`,
-            rating: payload.rating,
-            reviewerName: payload.reviewerName || 'Caregiver',
-            comment: payload.comment,
-            submittedBy: 'offline-user',
-            createdAt: new Date().toISOString(),
-          });
-          state.reviewSummary = computeLocalReviewSummary(state.appReviews);
-        }
-        saveLocalFallback();
-        e.target.reset();
-        setSelectedStars(5);
-        renderReviews();
-        box.className = 'api-response-box visible ok';
-        box.textContent = `Thank you! Your ${payload.rating}-star review has been saved.`;
-      } catch (err) {
-        box.className = 'api-response-box visible err';
-        box.textContent = `Could not save review: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '⭐ Submit Rating & Review';
-      }
-    });
-
-    document.getElementById('refreshReviewsBtn').addEventListener('click', refreshReviews);
-
-    // --- Private User Profile & Contact Management ---
-    function closeProfileEditForm() {
-      const form = document.getElementById('profileForm');
-      form.reset();
-      form.style.display = 'none';
-      document.getElementById('editProfileBtn').textContent = '✏️ Edit Contact';
-    }
-
-    document.getElementById('profileScrollBtn').addEventListener('click', () => {
-      document.getElementById('profileSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    document.getElementById('editProfileBtn').addEventListener('click', async () => {
-      const form = document.getElementById('profileForm');
-      const box = document.getElementById('profileResponse');
-      box.className = 'api-response-box';
-
-      if (form.style.display === 'block') {
-        closeProfileEditForm();
-        return;
-      }
-
-      if (!state.backendOnline) {
-        box.className = 'api-response-box visible err';
-        box.textContent = 'Start "node server.js" to securely edit and store private profile details.';
-        return;
-      }
-
-      try {
-        const data = await apiFetch('/api/profile?reveal=true');
-        const p = data.profile || {};
-        document.getElementById('profileDisplayNameInput').value = p.displayName || '';
-        document.getElementById('profileEmailInput').value = p.email || '';
-        document.getElementById('profilePhoneInput').value = p.phone || '';
-        document.getElementById('profileEmergencyInput').value = p.emergencyNote || '';
-        form.style.display = 'block';
-        document.getElementById('editProfileBtn').textContent = 'Hide Editor';
-      } catch (err) {
-        box.className = 'api-response-box visible err';
-        box.textContent = `Could not load profile: ${err.message}`;
-      }
-    });
-
-    document.getElementById('cancelProfileBtn').addEventListener('click', closeProfileEditForm);
-
-    document.getElementById('profileForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('saveProfileBtn');
-      const box = document.getElementById('profileResponse');
-      const payload = {
-        displayName: document.getElementById('profileDisplayNameInput').value.trim(),
-        email: document.getElementById('profileEmailInput').value.trim(),
-        phone: document.getElementById('profilePhoneInput').value.trim(),
-        emergencyNote: document.getElementById('profileEmergencyInput').value.trim(),
-      };
-
-      btn.disabled = true;
-      btn.textContent = 'Saving...';
-
-      try {
-        const data = await apiFetch('/api/profile', {
-          method: 'PUT',
-          body: JSON.stringify(payload),
-        });
-        state.myProfile = data.profile;
-        closeProfileEditForm();
-        renderProfile();
-        box.className = 'api-response-box visible ok';
-        box.textContent = 'Contact details saved privately. Only masked values are displayed on screen.';
-      } catch (err) {
-        box.className = 'api-response-box visible err';
-        box.textContent = `Failed to save profile: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🔒 Save Privately';
-      }
-    });
-
-    document.getElementById('clearProfileBtn').addEventListener('click', async () => {
-      if (!confirm('Erase your stored phone number, email, and contact details?')) return;
-      const box = document.getElementById('profileResponse');
-      try {
-        const data = await apiFetch('/api/profile', { method: 'DELETE' });
-        state.myProfile = data.profile;
-        closeProfileEditForm();
-        renderProfile();
-        box.className = 'api-response-box visible ok';
-        box.textContent = 'Your stored contact details have been erased.';
-      } catch (err) {
-        box.className = 'api-response-box visible err';
-        box.textContent = `Failed to erase profile: ${err.message}`;
-      }
-    });
-
-    document.getElementById('refreshAllBtn').addEventListener('click', loadFromBackendOrFallback);
-    document.getElementById('refreshLogsBtn').addEventListener('click', refreshLogsOnly);
-    document.getElementById('clearLogsBtn').addEventListener('click', async () => {
-      try {
-        if (state.backendOnline) {
-          await apiFetch('/api/logs', { method: 'DELETE' });
-        }
-      } catch (err) {
-        console.warn(err.message);
-      }
-      state.logs = [];
-      saveLocalFallback();
-      renderDeliveryLogs();
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      try {
-        if (!isFileProtocol) {
-          await fetch('/api/logout', { method: 'POST' });
-        }
-      } catch (err) {
-        // Ignore network errors on logout
-      }
-      window.location.href = '/login.html';
-    });
-
-    // --- Web Push Browser & Mobile Notifications ---
-    let swRegistration = null;
-
-    function urlBase64ToUint8Array(base64String) {
-      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-      const rawData = window.atob(base64);
-      const outputArray = new Uint8Array(rawData.length);
-      for (let i = 0; i < rawData.length; ++i) {
-        outputArray[i] = rawData.charCodeAt(i);
-      }
-      return outputArray;
-    }
-
-    function updatePushUi(statusText, showBanner, title, desc, buttonText) {
-      const pill = document.getElementById('pushStatusPill');
-      const banner = document.getElementById('pushBanner');
-      pill.textContent = statusText;
-      if (showBanner) {
-        banner.style.display = 'flex';
-        if (title) document.getElementById('pushBannerTitle').textContent = title;
-        if (desc) document.getElementById('pushBannerDesc').textContent = desc;
-        if (buttonText) document.getElementById('enablePushBtn').textContent = buttonText;
-      } else {
-        banner.style.display = 'none';
-      }
-    }
-
-    async function subscribePushWithServiceWorker() {
-      if (!swRegistration || !state.backendOnline) return false;
-      const keyData = await apiFetch('/api/push/vapid-public-key');
-      if (!keyData.enabled || !keyData.publicKey) {
-        updatePushUi('🔔 Web Push: Unconfigured', false);
-        return false;
-      }
-
-      let sub = await swRegistration.pushManager.getSubscription();
-      if (!sub) {
-        sub = await swRegistration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(keyData.publicKey),
-        });
-      }
-
-      const subRes = await apiFetch('/api/push/subscribe', {
-        method: 'POST',
-        body: JSON.stringify({ subscription: sub.toJSON() }),
-      });
-
-      state.config.pushSubscriptionCount = subRes.subscriptionCount || 1;
-      updatePushUi(`🔔 Web Push: Active (${state.config.pushSubscriptionCount})`, false);
-      renderHeaderStatus();
-      return true;
-    }
-
-    async function requestAndSubscribePush(isManualClick = false) {
-      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-        updatePushUi('🔔 Web Push: Unsupported', false);
-        return;
-      }
-
-      if (!state.backendOnline) {
-        updatePushUi('🔔 Web Push: Offline', false);
-        return;
-      }
-
-      try {
-        if (!swRegistration) {
-          swRegistration = await navigator.serviceWorker.register('/sw.js');
-        }
-
-        let perm = Notification.permission;
-        if (perm === 'default') {
-          perm = await Notification.requestPermission();
-        }
-
-        if (perm === 'granted') {
-          await subscribePushWithServiceWorker();
-        } else if (perm === 'denied') {
-          updatePushUi(
-            '🔔 Web Push: Blocked',
-            true,
-            '🔕 Browser Notifications Are Blocked',
-            'Enable notifications for this site in your browser address bar settings to receive medicine alerts.',
-            '↻ Retry Check'
-          );
-        } else {
-          updatePushUi(
-            '🔔 Enable Web Push',
-            true,
-            '🔔 Enable Instant Medicine Reminders',
-            'Click Enable Notifications to receive automated background alerts on this browser and mobile device.',
-            '🔔 Enable Notifications'
-          );
-          if (isManualClick) {
-            alert('Please allow notifications when prompted by your browser.');
-          }
-        }
-      } catch (err) {
-        console.warn('Web Push init error:', err);
-        const reason = err && err.message ? ` (${err.message})` : '';
-        updatePushUi(
-          '🔔 Enable Web Push',
-          true,
-          '🔔 Enable Instant Medicine Reminders',
-          isManualClick
-            ? `Could not subscribe this browser${reason}. Use Chrome, Edge, or a mobile browser (HTTPS or localhost) to receive Web Push alerts.`
-            : 'Tap Enable Notifications to activate browser and mobile push alerts.',
-          '🔔 Enable Notifications'
-        );
-      }
-    }
-
-    document.getElementById('enablePushBtn').addEventListener('click', () => requestAndSubscribePush(true));
-    document.getElementById('simEnablePushBtn').addEventListener('click', () => requestAndSubscribePush(true));
-    document.getElementById('pushStatusPill').addEventListener('click', () => requestAndSubscribePush(true));
-
-    document.getElementById('sendTestPushBtn').addEventListener('click', async () => {
-      const box = document.getElementById('testPushResponse');
-      const btn = document.getElementById('sendTestPushBtn');
-      const message = document.getElementById('simMessage').value.trim();
-
-      if (!state.backendOnline) {
-        box.className = 'api-response-box visible err';
-        box.textContent = 'Start "node server.js" to send Web Push notifications.';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Sending Push...';
-      try {
-        await requestAndSubscribePush(true);
-        const selectedMedId = document.getElementById('simMedSelect').value || null;
-        const res = await fetch('/api/push/test', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message, scheduleId: selectedMedId }),
-        });
-        if (res.status === 401) {
-          window.location.href = '/login.html';
-          return;
-        }
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          box.className = 'api-response-box visible ok';
-          box.textContent = `HTTP ${res.status} OK | Web Push sent to ${data.sent}/${data.total} subscribed device(s).`;
-        } else {
-          box.className = 'api-response-box visible err';
-          box.textContent = `HTTP ${res.status} | ${data.error || 'Failed to send test push notification.'}`;
-        }
-        await refreshLogsOnly();
-      } catch (err) {
-        box.className = 'api-response-box visible err';
-        box.textContent = `Push test failed: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🔔 Send Test Push Notification';
-      }
-    });
+    CF.wireInlineAddFamily(renderAll);
+    CF.wirePushButtons();
+    CF.wireLogout();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'MEDICATION_MARKED_TAKEN') {
-          loadFromBackendOrFallback();
+          CF.loadBackendState(renderAll);
         }
       });
     }
 
-    // Boot
-    updateClock();
-    setInterval(updateClock, 1000);
-    setInterval(refreshLogsOnly, 10000);
-    loadFromBackendOrFallback().then(() => {
-      requestAndSubscribePush(false);
+    CF.loadBackendState(renderAll).then(() => {
+      CF.requestAndSubscribePush(false);
     });
   </script>
 </body>

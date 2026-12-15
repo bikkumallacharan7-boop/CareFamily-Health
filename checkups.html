@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5VK4PVXD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563EB" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <title>Upcoming Checkups — CareFamily Health</title>
+  <style>
+    :root {
+      --bg: #EFF6FF;
+      --surface: #FFFFFF;
+      --border: #DBEAFE;
+      --border-strong: #BFDBFE;
+      --text: #0F172A;
+      --muted: #475569;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.16), 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-shell { width: 100%; max-width: 1040px; margin: 0 auto; padding: 18px 16px 40px; }
+
+    /* Royal Cobalt Medical Header */
+    .topbar {
+      background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 250px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.2);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+
+    .status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: rgba(255, 255, 255, 0.16); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25); text-decoration: none;
+    }
+    .pill-btn { cursor: pointer; font-family: inherit; }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; }
+    .pill.offline .dot { background: #F59E0B; }
+
+    .tabs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .tabs-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
+
+    .tab-btn {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+      font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .tab-btn.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    .tab-count { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #EFF6FF; color: var(--primary-hover); }
+    .tab-btn.active .tab-count, .member-tab-chip.active .tab-count { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+
+    .member-tab-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      border-radius: 999px; padding: 4px 7px 4px 12px;
+    }
+    .member-tab-chip.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+    .member-tab-select {
+      border: none; background: transparent; color: inherit; font-size: 0.88rem;
+      font-weight: 600; font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 2px;
+    }
+    .tab-icon-btn {
+      border: none; background: #EFF6FF; color: var(--muted);
+      width: 24px; height: 24px; border-radius: 50%; font-size: 0.74rem; cursor: pointer;
+    }
+    .member-tab-chip.active .tab-icon-btn { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+    .inline-rename-input { border: 1px solid var(--primary); border-radius: 999px; padding: 4px 10px; font-size: 16px; width: 145px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--primary);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .panel-title { margin: 0; font-size: 1.12rem; font-weight: 700; }
+    .panel-subtitle { font-size: 0.84rem; color: var(--muted); margin: 3px 0 0; }
+
+    .checkup-item {
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 15px 16px;
+      background: #FFFFFF;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.05);
+    }
+
+    .checkup-item.done { opacity: 0.65; text-decoration: line-through; border-left-color: var(--success); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.75rem; font-weight: 600; padding: 3px 9px;
+      border-radius: 999px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;
+    }
+    .badge-sent { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 15px; font-size: 0.88rem; font-weight: 600;
+      font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; min-height: 40px;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #FFFFFF; color: var(--text); border: 1px solid #CBD5E1; }
+    .btn-success { background: var(--success-soft); color: #047857; border: 1px solid var(--success-border); }
+    .btn-success.is-taken { background: var(--success); color: #FFFFFF; border-color: var(--success); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 9px; min-height: 34px; }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; max-width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1;
+      border-radius: 10px; font-size: 16px; font-family: inherit; background: #FFFFFF; color: var(--text);
+    }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .empty-state {
+      text-align: center; padding: 28px 14px; color: var(--muted);
+      border: 1.5px dashed var(--border-strong); border-radius: 14px; background: #F8FAFC;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto; padding: 20px 22px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #E2E8F0; }
+    .modal-header h3 { margin: 0; font-size: 1.12rem; }
+
+    footer { text-align: center; margin-top: 24px; padding: 16px; color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--border-strong); }
+
+    .mobile-bottom-nav { display: none; }
+    @media (max-width: 768px) {
+      .app-shell { padding: 12px 12px 92px; }
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-strong); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      }
+      .mobile-nav-btn {
+        color: var(--muted); font-size: 0.7rem; font-weight: 600; padding: 6px 2px; border-radius: 10px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none;
+      }
+      .mobile-nav-btn.active { color: var(--primary); background: #EFF6FF; font-weight: 700; }
+      .mobile-nav-btn .nav-ico { font-size: 1.15rem; }
+    }
+    @media (max-width: 560px) {
+      .form-row { grid-template-columns: 1fr; }
+      .checkup-item { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🩺</div>
+        <div>
+          <h1>Checkups &amp; Visits</h1>
+          <p>Royal Cobalt Workspace — Doctor Appointments &amp; Multi-Offset Alerts</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <a href="/" class="pill pill-btn">← Hub</a>
+        <button type="button" class="pill pill-btn" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </header>
+
+    <div class="tabs-bar">
+      <div class="tabs-list" id="familyTabs"></div>
+      <button class="btn btn-primary" id="openCheckupModalBtn">+ Add Checkup</button>
+    </div>
+
+    <section class="panel" id="checkupsSection">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">🩺 Upcoming Checkups</h2>
+          <p class="panel-subtitle">Doctor visits &amp; lab tests with custom pre-visit Web Push notifications</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="refreshCheckupsBtn">↻ Sync</button>
+      </div>
+      <div id="checkupList"></div>
+    </section>
+
+    <footer>
+      © 2026 CareFamily Health. Published by Bikkumalla charan
+    </footer>
+  </div>
+
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+    <a href="/" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🏠</span><span>Hub</span></a>
+    <a href="/medicines.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">💊</span><span>Meds</span></a>
+    <a href="/checkups.html" class="mobile-nav-btn active"><span class="nav-ico" aria-hidden="true">🩺</span><span>Checkups</span></a>
+    <a href="/notifications.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🔔</span><span>Alerts</span></a>
+    <a href="/profile.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">👤</span><span>Profile</span></a>
+  </nav>
+
+  <!-- Add / Edit Checkup Modal -->
+  <div class="modal-backdrop" id="checkupModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="checkupModalTitle">Add Upcoming Checkup</h3>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeModal('checkupModalBackdrop')">✕</button>
+      </div>
+      <form id="checkupForm">
+        <input type="hidden" id="checkupIdInput" />
+        <div class="form-group">
+          <label for="checkupMemberInput">Family Member</label>
+          <select id="checkupMemberInput" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="checkupTitleInput">Checkup / Appointment Title</label>
+          <input type="text" id="checkupTitleInput" class="form-control" placeholder="e.g. Fasting Blood Sugar Test" required />
+        </div>
+        <div class="form-group">
+          <label for="checkupDoctorInput">Doctor / Clinic</label>
+          <input type="text" id="checkupDoctorInput" class="form-control" placeholder="e.g. Dr. Sharma (Apollo Clinic)" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="checkupDateInput">Date</label>
+            <input type="date" id="checkupDateInput" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="checkupTimeInput">Time</label>
+            <input type="time" id="checkupTimeInput" class="form-control" value="10:00" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Push Notification Alert Times (Before Checkup)</label>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; color:var(--text); margin:0; cursor:pointer;">
+              <input type="checkbox" class="chk-offset-box" value="1440" checked /> -24 hours
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; color:var(--text); margin:0; cursor:pointer;">
+              <input type="checkbox" class="chk-offset-box" value="120" checked /> -2 hours
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; color:var(--text); margin:0; cursor:pointer;">
+              <input type="checkbox" class="chk-offset-box" value="60" checked /> -1 hour
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; color:var(--text); margin:0; cursor:pointer;">
+              <input type="checkbox" class="chk-offset-box" value="30" /> -30 mins
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; color:var(--text); margin:0; cursor:pointer;">
+              <input type="checkbox" class="chk-offset-box" value="0" /> At time
+            </label>
+          </div>
+          <input type="text" id="checkupCustomOffsetsInput" class="form-control" placeholder="Extra custom minutes before (optional, e.g. 15, 360)" />
+        </div>
+        <div class="form-group">
+          <label for="checkupNotesInput">Preparation Notes</label>
+          <input type="text" id="checkupNotesInput" class="form-control" placeholder="e.g. 12-hour fasting required" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('checkupModalBackdrop')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Checkup</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app-shared.js"></script>
+  <script>
+    const state = CF.state;
+
+    function formatCheckupOffsetShort(mins) {
+      if (mins === 0) return 'At time';
+      if (mins % 60 === 0) return `-${mins / 60}h`;
+      return `-${mins}m`;
+    }
+
+    function renderCheckupsPage() {
+      CF.renderHeaderStatus();
+      CF.renderFamilyTabs(renderCheckupsPage);
+
+      const container = document.getElementById('checkupList');
+      const items = CF.filteredCheckups();
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-state">No upcoming checkups added yet. Click <strong>+ Add Checkup</strong> above to schedule one.</div>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .map((chk) => {
+          const member = CF.getMemberById(chk.memberId);
+          const offsets = Array.isArray(chk.reminderOffsetsMinutes) ? chk.reminderOffsetsMinutes : [1440, 120, 60];
+          const sentOffsets = Array.isArray(chk.sentOffsets) ? chk.sentOffsets : [];
+          const apptTime = chk.time || '10:00';
+          const offsetBadges = offsets
+            .map((mins) => {
+              const sentKey = `${chk.date} ${apptTime} @${mins}`;
+              const wasSent = sentOffsets.includes(sentKey);
+              return `<span class="badge ${wasSent ? 'badge-sent' : ''}">🔔 ${CF.escapeHtml(formatCheckupOffsetShort(mins))}${wasSent ? ' ✓' : ''}</span>`;
+            })
+            .join('');
+
+          return `
+            <div class="checkup-item ${chk.completed ? 'done' : ''}">
+              <div>
+                <strong style="font-size:1.02rem;">${CF.escapeHtml(chk.title)}</strong>
+                <div style="font-size:0.84rem; color:var(--muted); margin-top:3px;">
+                  👤 ${CF.escapeHtml(member ? member.name : 'Family')} • 📅 ${CF.escapeHtml(chk.date)} at ${CF.escapeHtml(apptTime)}
+                </div>
+                ${chk.doctor ? `<div style="font-size:0.84rem; color:var(--text); margin-top:2px;">🏥 ${CF.escapeHtml(chk.doctor)}</div>` : ''}
+                ${chk.notes ? `<div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">📝 ${CF.escapeHtml(chk.notes)}</div>` : ''}
+                ${offsetBadges ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">${offsetBadges}</div>` : ''}
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button class="btn btn-sm btn-success ${chk.completed ? 'is-taken' : ''}" onclick="toggleCheckup('${CF.escapeHtml(chk.id)}')">
+                  ${chk.completed ? '✓' : 'Done'}
+                </button>
+                <button class="btn btn-sm btn-secondary" onclick="openEditCheckupModal('${CF.escapeHtml(chk.id)}')">✏️</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteCheckup('${CF.escapeHtml(chk.id)}')">✕</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function toggleCheckup(id) {
+      const chk = state.checkups.find((c) => c.id === id);
+      if (!chk) return;
+      const nextDone = !chk.completed;
+      try {
+        if (state.backendOnline) {
+          const updated = await CF.apiFetch(`/api/checkups/${encodeURIComponent(id)}`, {
+            method: 'PUT',
+            body: JSON.stringify({ completed: nextDone }),
+          });
+          Object.assign(chk, updated);
+        } else {
+          chk.completed = nextDone;
+        }
+      } catch (err) {
+        chk.completed = nextDone;
+      }
+      CF.saveLocalFallback();
+      renderCheckupsPage();
+    }
+
+    async function deleteCheckup(id) {
+      try {
+        if (state.backendOnline) {
+          await CF.apiFetch(`/api/checkups/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        }
+      } catch (err) {
+        console.warn(err.message);
+      }
+      state.checkups = state.checkups.filter((c) => c.id !== id);
+      CF.saveLocalFallback();
+      renderCheckupsPage();
+    }
+
+    function applyCheckupOffsetsToForm(offsets) {
+      const presetValues = new Set();
+      document.querySelectorAll('.chk-offset-box').forEach((cb) => {
+        const val = Number(cb.value);
+        presetValues.add(val);
+        cb.checked = offsets.includes(val);
+      });
+      const extra = offsets.filter((v) => !presetValues.has(v));
+      document.getElementById('checkupCustomOffsetsInput').value = extra.join(', ');
+    }
+
+    function readCheckupOffsetsFromForm() {
+      const set = new Set();
+      document.querySelectorAll('.chk-offset-box:checked').forEach((cb) => set.add(Number(cb.value)));
+      const customRaw = document.getElementById('checkupCustomOffsetsInput').value;
+      for (const token of String(customRaw || '').split(',')) {
+        const num = Number(token.trim());
+        if (Number.isInteger(num) && num >= 0 && num <= 43200) set.add(num);
+      }
+      return Array.from(set).sort((a, b) => b - a);
+    }
+
+    function openEditCheckupModal(id) {
+      const chk = state.checkups.find((c) => c.id === id);
+      if (!chk) return;
+      document.getElementById('checkupModalTitle').textContent = 'Edit Checkup';
+      document.getElementById('checkupIdInput').value = chk.id;
+      CF.populateMemberSelect('checkupMemberInput', chk.memberId);
+      document.getElementById('checkupTitleInput').value = chk.title || '';
+      document.getElementById('checkupDoctorInput').value = chk.doctor || '';
+      document.getElementById('checkupDateInput').value = chk.date || '';
+      document.getElementById('checkupTimeInput').value = chk.time || '10:00';
+      document.getElementById('checkupNotesInput').value = chk.notes || '';
+      const offsets = Array.isArray(chk.reminderOffsetsMinutes) ? chk.reminderOffsetsMinutes : [1440, 120, 60];
+      applyCheckupOffsetsToForm(offsets);
+      CF.openModal('checkupModalBackdrop');
+    }
+
+    document.getElementById('openCheckupModalBtn').addEventListener('click', () => {
+      if (state.familyMembers.length === 0) {
+        alert('Please add a family member first from the Dashboard Hub or Medications page.');
+        return;
+      }
+      document.getElementById('checkupModalTitle').textContent = 'Add Upcoming Checkup';
+      document.getElementById('checkupForm').reset();
+      document.getElementById('checkupIdInput').value = '';
+      const defaultMemberId = state.activeMemberId !== 'all' ? state.activeMemberId : state.familyMembers[0]?.id;
+      CF.populateMemberSelect('checkupMemberInput', defaultMemberId);
+      document.getElementById('checkupDateInput').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('checkupTimeInput').value = '10:00';
+      applyCheckupOffsetsToForm([1440, 120, 60]);
+      CF.openModal('checkupModalBackdrop');
+    });
+
+    document.getElementById('checkupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('checkupIdInput').value;
+      const payload = {
+        memberId: document.getElementById('checkupMemberInput').value,
+        title: document.getElementById('checkupTitleInput').value.trim(),
+        doctor: document.getElementById('checkupDoctorInput').value.trim(),
+        date: document.getElementById('checkupDateInput').value,
+        time: document.getElementById('checkupTimeInput').value,
+        notes: document.getElementById('checkupNotesInput').value.trim(),
+        reminderOffsetsMinutes: readCheckupOffsetsFromForm(),
+      };
+
+      if (id) {
+        const idx = state.checkups.findIndex((c) => c.id === id);
+        if (idx !== -1) {
+          try {
+            if (state.backendOnline) {
+              const updated = await CF.apiFetch(`/api/checkups/${encodeURIComponent(id)}`, {
+                method: 'PUT',
+                body: JSON.stringify(payload),
+              });
+              state.checkups[idx] = updated;
+            } else {
+              state.checkups[idx] = { ...state.checkups[idx], ...payload };
+            }
+          } catch (err) {
+            state.checkups[idx] = { ...state.checkups[idx], ...payload };
+          }
+        }
+      } else {
+        try {
+          if (state.backendOnline) {
+            const created = await CF.apiFetch('/api/checkups', {
+              method: 'POST',
+              body: JSON.stringify(payload),
+            });
+            state.checkups.push(created);
+          } else {
+            state.checkups.push({ id: `chk-${Date.now()}`, completed: false, sentOffsets: [], ...payload });
+          }
+        } catch (err) {
+          state.checkups.push({ id: `chk-${Date.now()}`, completed: false, sentOffsets: [], ...payload });
+        }
+      }
+
+      CF.saveLocalFallback();
+      CF.closeModal('checkupModalBackdrop');
+      renderCheckupsPage();
+    });
+
+    document.getElementById('refreshCheckupsBtn').addEventListener('click', () => CF.loadBackendState(renderCheckupsPage));
+    CF.wirePushButtons();
+    CF.wireLogout();
+    CF.loadBackendState(renderCheckupsPage);
+  </script>
+</body>
+</html>

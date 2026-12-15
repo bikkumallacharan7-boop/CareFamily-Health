@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5VK4PVXD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <title>My Profile Vault — CareFamily Health</title>
+  <style>
+    :root {
+      --bg: #ECFDF5;
+      --surface: #FFFFFF;
+      --border: #D1FAE5;
+      --border-strong: #A7F3D0;
+      --text: #0F172A;
+      --muted: #475569;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --shadow: 0 12px 28px -8px rgba(5, 150, 105, 0.18), 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0; max-width: 100%; overflow-x: hidden;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+
+    .app-shell { width: 100%; max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; }
+
+    /* Forest Emerald Security Vault Header */
+    .topbar {
+      background: linear-gradient(135deg, #059669 0%, #065F46 100%);
+      color: #FFFFFF; border-radius: 20px; padding: 20px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 250px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.2);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.92; }
+
+    .status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: rgba(255, 255, 255, 0.16); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25); text-decoration: none;
+    }
+    .pill-btn { cursor: pointer; font-family: inherit; }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #A7F3D0; }
+    .pill.offline .dot { background: #FDE047; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--primary); border-radius: 18px;
+      padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .panel-title { margin: 0; font-size: 1.12rem; font-weight: 700; }
+    .panel-subtitle { font-size: 0.84rem; color: var(--muted); margin: 3px 0 0; }
+
+    .log-entry {
+      border: 1px solid var(--border-strong); border-radius: 14px; padding: 15px 16px;
+      background: #F6FEF9; font-size: 0.88rem; word-break: break-word;
+    }
+
+    .badge-sent {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 0.76rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7;
+    }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; max-width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1;
+      border-radius: 10px; font-size: 16px; font-family: inherit; background: #FFFFFF; color: var(--text);
+    }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 15px; font-size: 0.88rem; font-weight: 600;
+      font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #FFFFFF; color: var(--text); border: 1px solid #CBD5E1; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 9px; min-height: 34px; }
+
+    .api-response-box {
+      margin-top: 14px; padding: 11px 13px; border-radius: 10px; font-size: 0.84rem;
+      border: 1px solid var(--border-strong); background: #ECFDF5; display: none;
+    }
+    .api-response-box.visible { display: block; }
+    .api-response-box.ok { background: #ECFDF5; border-color: var(--border-strong); color: #047857; }
+    .api-response-box.err { background: var(--danger-soft); border-color: #FECACA; color: #991B1B; }
+
+    footer { text-align: center; margin-top: 24px; padding: 16px; color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--border-strong); }
+
+    .mobile-bottom-nav { display: none; }
+    @media (max-width: 768px) {
+      .app-shell { padding: 12px 12px 92px; }
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-strong); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      }
+      .mobile-nav-btn {
+        color: var(--muted); font-size: 0.7rem; font-weight: 600; padding: 6px 2px; border-radius: 10px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none;
+      }
+      .mobile-nav-btn.active { color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+      .mobile-nav-btn .nav-ico { font-size: 1.15rem; }
+    }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">👤</div>
+        <div>
+          <h1>My Profile Vault</h1>
+          <p>Forest Emerald Security Vault — Per-User Masked Contact Details</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <a href="/" class="pill pill-btn">← Hub</a>
+        <button type="button" class="pill pill-btn" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </header>
+
+    <section class="panel" id="profileSection">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">👤 My Profile &amp; Contact Details</h2>
+          <p class="panel-subtitle">Private to your signed-in account — contact details stay masked on screen</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="editProfileBtn">✏️ Edit Contact</button>
+      </div>
+
+      <div id="profileMaskedView"></div>
+
+      <form id="profileForm" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);" autocomplete="off">
+        <div class="form-group">
+          <label for="profileDisplayNameInput">Display Name</label>
+          <input type="text" id="profileDisplayNameInput" class="form-control" placeholder="Your name" maxlength="80" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="profileEmailInput">Email Address (Private)</label>
+            <input type="email" id="profileEmailInput" class="form-control" placeholder="name@example.com" maxlength="120" />
+          </div>
+          <div class="form-group">
+            <label for="profilePhoneInput">Phone Number (Private)</label>
+            <input type="tel" id="profilePhoneInput" class="form-control" placeholder="+91XXXXXXXXXX" maxlength="24" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="profileEmergencyInput">Emergency / Care Note (Optional)</label>
+          <input type="text" id="profileEmergencyInput" class="form-control" placeholder="e.g. Preferred contact hours or blood group" maxlength="240" />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+          <button type="button" class="btn btn-danger btn-sm" id="clearProfileBtn">🗑️ Clear Contact Data</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="cancelProfileBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="saveProfileBtn">🔒 Save Privately</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="api-response-box" id="profileResponse"></div>
+    </section>
+
+    <footer>
+      © 2026 CareFamily Health. Published by Bikkumalla charan
+    </footer>
+  </div>
+
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+    <a href="/" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🏠</span><span>Hub</span></a>
+    <a href="/medicines.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">💊</span><span>Meds</span></a>
+    <a href="/checkups.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🩺</span><span>Checkups</span></a>
+    <a href="/notifications.html" class="mobile-nav-btn"><span class="nav-ico" aria-hidden="true">🔔</span><span>Alerts</span></a>
+    <a href="/profile.html" class="mobile-nav-btn active"><span class="nav-ico" aria-hidden="true">👤</span><span>Profile</span></a>
+  </nav>
+
+  <script src="/app-shared.js"></script>
+  <script>
+    const state = CF.state;
+
+    function renderProfile() {
+      CF.renderHeaderStatus();
+      const container = document.getElementById('profileMaskedView');
+      const p = state.myProfile || {};
+      const userLabel = p.username || (state.config && state.config.currentUser) || 'Caregiver';
+
+      container.innerHTML = `
+        <div class="log-entry">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <span><strong>Account:</strong> ${CF.escapeHtml(userLabel)}${p.displayName ? ` (${CF.escapeHtml(p.displayName)})` : ''}</span>
+            <span class="badge-sent">🔒 Private &amp; Masked</span>
+          </div>
+          <div style="font-size:0.9rem; color:var(--text); display:grid; gap:5px;">
+            <div>📧 <strong>Email:</strong> ${p.hasEmail ? CF.escapeHtml(p.maskedEmail) : '<span style="color:var(--muted);">Not set</span>'}</div>
+            <div>📞 <strong>Phone:</strong> ${p.hasPhone ? CF.escapeHtml(p.maskedPhone) : '<span style="color:var(--muted);">Not set</span>'}</div>
+            ${p.emergencyNote ? `<div>📝 <strong>Care Note:</strong> ${CF.escapeHtml(p.emergencyNote)}</div>` : ''}
+          </div>
+          ${p.updatedAt ? `<div style="font-size:0.75rem; color:var(--muted); margin-top:8px;">Last updated: ${CF.escapeHtml(new Date(p.updatedAt).toLocaleString())}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function closeProfileEditForm() {
+      const form = document.getElementById('profileForm');
+      form.reset();
+      form.style.display = 'none';
+      document.getElementById('editProfileBtn').textContent = '✏️ Edit Contact';
+    }
+
+    document.getElementById('editProfileBtn').addEventListener('click', async () => {
+      const form = document.getElementById('profileForm');
+      const box = document.getElementById('profileResponse');
+      box.className = 'api-response-box';
+
+      if (form.style.display === 'block') {
+        closeProfileEditForm();
+        return;
+      }
+
+      if (!state.backendOnline) {
+        box.className = 'api-response-box visible err';
+        box.textContent = 'Start "node server.js" to securely edit and store private profile details.';
+        return;
+      }
+
+      try {
+        const data = await CF.apiFetch('/api/profile?reveal=true');
+        const p = data.profile || {};
+        document.getElementById('profileDisplayNameInput').value = p.displayName || '';
+        document.getElementById('profileEmailInput').value = p.email || '';
+        document.getElementById('profilePhoneInput').value = p.phone || '';
+        document.getElementById('profileEmergencyInput').value = p.emergencyNote || '';
+        form.style.display = 'block';
+        document.getElementById('editProfileBtn').textContent = 'Hide Editor';
+      } catch (err) {
+        box.className = 'api-response-box visible err';
+        box.textContent = `Could not load profile: ${err.message}`;
+      }
+    });
+
+    document.getElementById('cancelProfileBtn').addEventListener('click', closeProfileEditForm);
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveProfileBtn');
+      const box = document.getElementById('profileResponse');
+      const payload = {
+        displayName: document.getElementById('profileDisplayNameInput').value.trim(),
+        email: document.getElementById('profileEmailInput').value.trim(),
+        phone: document.getElementById('profilePhoneInput').value.trim(),
+        emergencyNote: document.getElementById('profileEmergencyInput').value.trim(),
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const data = await CF.apiFetch('/api/profile', {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+        state.myProfile = data.profile;
+        closeProfileEditForm();
+        renderProfile();
+        box.className = 'api-response-box visible ok';
+        box.textContent = 'Contact details saved privately. Only masked values are displayed on screen.';
+      } catch (err) {
+        box.className = 'api-response-box visible err';
+        box.textContent = `Failed to save profile: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔒 Save Privately';
+      }
+    });
+
+    document.getElementById('clearProfileBtn').addEventListener('click', async () => {
+      if (!confirm('Erase your stored phone number, email, and contact details?')) return;
+      const box = document.getElementById('profileResponse');
+      try {
+        const data = await CF.apiFetch('/api/profile', { method: 'DELETE' });
+        state.myProfile = data.profile;
+        closeProfileEditForm();
+        renderProfile();
+        box.className = 'api-response-box visible ok';
+        box.textContent = 'Your stored contact details have been erased.';
+      } catch (err) {
+        box.className = 'api-response-box visible err';
+        box.textContent = `Failed to erase profile: ${err.message}`;
+      }
+    });
+
+    CF.wirePushButtons();
+    CF.wireLogout();
+    CF.loadBackendState(renderProfile);
+  </script>
+</body>
+</html>

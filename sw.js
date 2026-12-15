@@ -55,7 +55,26 @@ self.addEventListener('push', (event) => {
     options.image = data.image;
   }
 
-  event.waitUntil(self.registration.showNotification(data.title, options));
+  const notifyActiveClients = async () => {
+    if (data.playAlarm === false) return;
+    const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clientList) {
+      client.postMessage({
+        type: 'PLAY_REMINDER_ALARM',
+        title: data.title,
+        body: data.body,
+        scheduleId: data.scheduleId || null,
+        tag: data.tag || 'carefamily-reminder',
+      });
+    }
+  };
+
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(data.title, options),
+      notifyActiveClients(),
+    ])
+  );
 });
 
 async function focusOrOpenWindow(targetUrl) {
@@ -72,6 +91,16 @@ async function focusOrOpenWindow(targetUrl) {
   return undefined;
 }
 
+async function broadcastAlarmStop(scheduleId = null) {
+  const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const client of clientList) {
+    client.postMessage({
+      type: 'STOP_REMINDER_ALARM',
+      scheduleId,
+    });
+  }
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const notifData = event.notification.data || {};
@@ -79,12 +108,14 @@ self.addEventListener('notificationclick', (event) => {
   const action = event.action;
 
   if (action === 'dismiss') {
+    event.waitUntil(broadcastAlarmStop(notifData.scheduleId || null));
     return;
   }
 
   if (action === 'markTaken' && notifData.scheduleId) {
     event.waitUntil(
       (async () => {
+        await broadcastAlarmStop(notifData.scheduleId);
         try {
           const res = await fetch('/api/push/mark-taken', {
             method: 'POST',
@@ -121,5 +152,7 @@ self.addEventListener('notificationclick', (event) => {
     return;
   }
 
-  event.waitUntil(focusOrOpenWindow(targetUrl));
+  event.waitUntil(
+    Promise.all([broadcastAlarmStop(notifData.scheduleId || null), focusOrOpenWindow(targetUrl)])
+  );
 });
