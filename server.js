@@ -337,6 +337,24 @@ function requireAuth(req, res, next) {
   return next();
 }
 
+function safeWriteJsonFile(targetPath, data) {
+  const json = JSON.stringify(data, null, 2);
+  const tempPath = `${targetPath}.tmp`;
+  try {
+    fs.writeFileSync(tempPath, json, 'utf8');
+    fs.renameSync(tempPath, targetPath);
+  } catch (err) {
+    if (err && (err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EACCES')) {
+      fs.writeFileSync(targetPath, json, 'utf8');
+      try {
+        if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+      } catch (e) {}
+    } else {
+      throw err;
+    }
+  }
+}
+
 function readUsersFromDisk() {
   if (!fs.existsSync(USERS_PATH)) return [];
   try {
@@ -357,9 +375,7 @@ function readUsers() {
 
 function writeUsers(users) {
   usersCache = Array.isArray(users) ? users : [];
-  const tempPath = `${USERS_PATH}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(usersCache, null, 2), 'utf8');
-  fs.renameSync(tempPath, USERS_PATH);
+  safeWriteJsonFile(USERS_PATH, usersCache);
 
   if (mongoConnected && mongoDb) {
     const snapshot = usersCache.map((u) => ({ ...u }));
@@ -474,9 +490,7 @@ function readDbFromDisk() {
 }
 
 function writeDbToDisk(db) {
-  const tempPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), 'utf8');
-  fs.renameSync(tempPath, DB_PATH);
+  safeWriteJsonFile(DB_PATH, db);
 }
 
 function readDb() {
@@ -539,9 +553,7 @@ async function initStorage() {
     const mongoUsers = await mongoDb.collection('users').find({}, { projection: { _id: 0 } }).toArray();
     if (mongoUsers.length > 0) {
       usersCache = mongoUsers;
-      const tempPath = `${USERS_PATH}.tmp`;
-      fs.writeFileSync(tempPath, JSON.stringify(usersCache, null, 2), 'utf8');
-      fs.renameSync(tempPath, USERS_PATH);
+      safeWriteJsonFile(USERS_PATH, usersCache);
     } else if (usersCache.length > 0) {
       await mongoDb.collection('users').insertMany(usersCache.map((u) => ({ ...u })));
     }
@@ -1492,6 +1504,7 @@ app.post('/api/push/mark-taken', async (req, res) => {
     scheduleId: med.id,
     medicineName: med.medicineName,
     memberName: member ? member.name : 'Caregiver',
+    recipientUserId: med.userId || (med.createdBy ? getUserId(med.createdBy) : null),
     to: 'Notification Action',
     provider: 'web-push',
     mode: 'live',
@@ -1743,11 +1756,13 @@ app.post('/api/push/test', async (req, res) => {
   }
 
   const requestedScheduleId = req.body && req.body.scheduleId ? String(req.body.scheduleId) : null;
+  const userSchedules = (db.schedules || []).filter((s) => belongsToUser(s, req.userId, req.user));
+  const userMembers = (db.familyMembers || []).filter((m) => belongsToUser(m, req.userId, req.user));
   const selectedMed =
-    (requestedScheduleId && db.schedules.find((s) => s.id === requestedScheduleId)) || db.schedules[0] || null;
+    (requestedScheduleId && userSchedules.find((s) => s.id === requestedScheduleId)) || userSchedules[0] || null;
   const selectedMember = selectedMed
-    ? db.familyMembers.find((m) => m.id === selectedMed.memberId)
-    : db.familyMembers[0];
+    ? userMembers.find((m) => m.id === selectedMed.memberId)
+    : userMembers[0];
   const fallbackBody = selectedMed
     ? buildReminderMessage(selectedMed, selectedMember ? selectedMember.name : 'కుటుంబ సభ్యుడు')
     : '🏥 CareFamily Health: Web Push notifications are active on this device!';
@@ -1779,6 +1794,22 @@ app.post('/api/push/test', async (req, res) => {
   });
 });
 
+function belongsToUser(record, userId, username) {
+  if (!record || typeof record !== 'object') return false;
+  const targetId = userId || (username ? getUserId(username) : null);
+  if (!targetId) return false;
+  if (record.userId) {
+    return String(record.userId) === String(targetId);
+  }
+  if (record.recipientUserId) {
+    return String(record.recipientUserId) === String(targetId);
+  }
+  if (record.createdBy) {
+    return getUserId(record.createdBy) === String(targetId);
+  }
+  return false;
+}
+
 // --- REST API Endpoints ---
 
 app.get('/api/schedules', (req, res) => {
@@ -1796,8 +1827,25 @@ app.get('/api/schedules', (req, res) => {
   const userKey = String(req.user || '').trim().toLowerCase();
   const myProfile = sanitizeUserProfile((userProfiles || {})[userKey], req.user, false);
 
+  const userFamilyMembers = (publicDb.familyMembers || []).filter((m) =>
+    belongsToUser(m, req.userId, req.user)
+  );
+  const userSchedules = (publicDb.schedules || []).filter((s) =>
+    belongsToUser(s, req.userId, req.user)
+  );
+  const userCheckups = (publicDb.checkups || []).filter((c) =>
+    belongsToUser(c, req.userId, req.user)
+  );
+  const userLogs = (publicDb.logs || []).filter((l) =>
+    belongsToUser(l, req.userId, req.user)
+  );
+
   res.json({
     ...publicDb,
+    familyMembers: userFamilyMembers,
+    schedules: userSchedules,
+    checkups: userCheckups,
+    logs: userLogs,
     supportTickets: visibleTickets,
     appReviews: reviews,
     reviewSummary: computeRatingSummary(reviews),
@@ -1837,7 +1885,8 @@ app.post('/api/schedules', async (req, res) => {
   }
 
   const db = rollOverDayIfNeeded(readDb());
-  const member = db.familyMembers.find((m) => m.id === memberId) || db.familyMembers[0];
+  const userMembers = db.familyMembers.filter((m) => belongsToUser(m, req.userId, req.user));
+  const member = userMembers.find((m) => m.id === memberId) || userMembers[0];
 
   const newSchedule = {
     id: `med-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1874,6 +1923,9 @@ app.put('/api/schedules/:id', async (req, res) => {
   }
 
   const existing = db.schedules[index];
+  if (!belongsToUser(existing, req.userId, req.user)) {
+    return res.status(403).json({ error: 'Forbidden. You can only modify your own schedules.' });
+  }
   const updates = req.body || {};
 
   if (updates.reminderTime !== undefined && !/^\d{2}:\d{2}$/.test(updates.reminderTime)) {
@@ -1916,19 +1968,30 @@ app.put('/api/schedules/:id', async (req, res) => {
 app.delete('/api/schedules/:id', async (req, res) => {
   const { id } = req.params;
   const db = readDb();
-  const prevLen = db.schedules.length;
-  db.schedules = db.schedules.filter((s) => s.id !== id);
+  const target = db.schedules.find((s) => s.id === id);
 
-  if (db.schedules.length === prevLen) {
+  if (!target) {
     return res.status(404).json({ error: 'Schedule not found.' });
   }
+  if (!belongsToUser(target, req.userId, req.user)) {
+    return res.status(403).json({ error: 'Forbidden. You can only delete your own schedules.' });
+  }
 
+  db.schedules = db.schedules.filter((s) => s.id !== id);
   writeDb(db);
   await flushMongo();
   res.json({ ok: true, deletedId: id });
 });
 
 // Family member management
+app.get('/api/members', (req, res) => {
+  const db = readDb();
+  const userMembers = (db.familyMembers || []).filter((m) =>
+    belongsToUser(m, req.userId, req.user)
+  );
+  res.json({ familyMembers: userMembers });
+});
+
 app.post('/api/members', async (req, res) => {
   const { name, relation, caregiverPhone, age } = req.body || {};
   if (!name || !String(name).trim()) {
@@ -1938,6 +2001,8 @@ app.post('/api/members', async (req, res) => {
   const db = readDb();
   const newMember = {
     id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    userId: req.userId || getUserId(req.user),
+    createdBy: req.user || 'caregiver',
     name: String(name).trim(),
     relation: String(relation || '').trim(),
     caregiverPhone: String(caregiverPhone || '').trim(),
@@ -1963,8 +2028,14 @@ app.put('/api/members/:id', async (req, res) => {
   }
 
   const existing = db.familyMembers[idx];
+  if (!belongsToUser(existing, req.userId, req.user)) {
+    return res.status(403).json({ error: 'Forbidden. You can only modify your own family members.' });
+  }
+
   const updated = {
     ...existing,
+    userId: existing.userId || req.userId || getUserId(req.user),
+    createdBy: existing.createdBy || req.user || 'caregiver',
     name: name !== undefined ? String(name).trim() : existing.name,
     relation: relation !== undefined ? String(relation).trim() : existing.relation,
     age: age !== undefined ? (age ? Number(age) : null) : existing.age,
@@ -1978,13 +2049,16 @@ app.put('/api/members/:id', async (req, res) => {
 app.delete('/api/members/:id', async (req, res) => {
   const { id } = req.params;
   const db = readDb();
-  const prevLen = db.familyMembers.length;
-  db.familyMembers = db.familyMembers.filter((m) => m.id !== id);
-  if (db.familyMembers.length === prevLen) {
+  const target = db.familyMembers.find((m) => m.id === id);
+  if (!target) {
     return res.status(404).json({ error: 'Family member not found.' });
   }
-  db.schedules = db.schedules.filter((s) => s.memberId !== id);
-  db.checkups = db.checkups.filter((c) => c.memberId !== id);
+  if (!belongsToUser(target, req.userId, req.user)) {
+    return res.status(403).json({ error: 'Forbidden. You can only delete your own family members.' });
+  }
+  db.familyMembers = db.familyMembers.filter((m) => m.id !== id);
+  db.schedules = db.schedules.filter((s) => !(s.memberId === id && belongsToUser(s, req.userId, req.user)));
+  db.checkups = db.checkups.filter((c) => !(c.memberId === id && belongsToUser(c, req.userId, req.user)));
   writeDb(db);
   await flushMongo();
   res.json({ ok: true, deletedId: id });
@@ -1998,9 +2072,11 @@ app.post('/api/checkups', async (req, res) => {
   }
 
   const db = readDb();
+  const userMembers = db.familyMembers.filter((m) => belongsToUser(m, req.userId, req.user));
+  const resolvedMember = userMembers.find((m) => m.id === memberId) || userMembers[0];
   const newCheckup = {
     id: `chk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-    memberId: memberId || (db.familyMembers[0] ? db.familyMembers[0].id : ''),
+    memberId: resolvedMember ? resolvedMember.id : '',
     userId: req.userId || getUserId(req.user),
     createdBy: req.user || 'caregiver',
     deviceToken: deviceToken ? String(deviceToken).trim() : null,
@@ -2028,6 +2104,9 @@ app.put('/api/checkups/:id', async (req, res) => {
   }
 
   const existing = db.checkups[idx];
+  if (!belongsToUser(existing, req.userId, req.user)) {
+    return res.status(403).json({ error: 'Forbidden. You can only modify your own checkups.' });
+  }
   const updates = req.body || {};
   const nextDate = updates.date !== undefined ? updates.date : existing.date;
   const nextTime = updates.time !== undefined ? updates.time || '10:00' : existing.time || '10:00';
@@ -2071,11 +2150,14 @@ app.put('/api/checkups/:id', async (req, res) => {
 app.delete('/api/checkups/:id', async (req, res) => {
   const { id } = req.params;
   const db = readDb();
-  const prevLen = db.checkups.length;
-  db.checkups = db.checkups.filter((c) => c.id !== id);
-  if (db.checkups.length === prevLen) {
+  const target = db.checkups.find((c) => c.id === id);
+  if (!target) {
     return res.status(404).json({ error: 'Checkup not found.' });
   }
+  if (!belongsToUser(target, req.userId, req.user)) {
+    return res.status(403).json({ error: 'Forbidden. You can only delete your own checkups.' });
+  }
+  db.checkups = db.checkups.filter((c) => c.id !== id);
   writeDb(db);
   await flushMongo();
   res.json({ ok: true, deletedId: id });
@@ -2088,8 +2170,9 @@ app.get('/api/logs', (req, res) => {
     targetUserId: req.userId,
     targetUsername: req.user,
   });
+  const userLogs = (db.logs || []).filter((l) => belongsToUser(l, req.userId, req.user));
   res.json({
-    logs: db.logs,
+    logs: userLogs,
     config: {
       webPushEnabled: WEB_PUSH_ENABLED,
       pushSubscriptionCount: userSubs.length,
@@ -2102,7 +2185,7 @@ app.get('/api/logs', (req, res) => {
 
 app.delete('/api/logs', async (req, res) => {
   const db = readDb();
-  db.logs = [];
+  db.logs = (db.logs || []).filter((l) => !belongsToUser(l, req.userId, req.user));
   writeDb(db);
   await flushMongo();
   res.json({ ok: true });

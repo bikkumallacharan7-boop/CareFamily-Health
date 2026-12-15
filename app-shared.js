@@ -243,6 +243,9 @@
     if (!btn) return;
     btn.addEventListener('click', async () => {
       try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {}
+      try {
         if (!isFileProtocol) {
           await fetch('/api/logout', { method: 'POST' });
         }
