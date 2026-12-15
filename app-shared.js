@@ -857,6 +857,98 @@
     setupAlarmInteractionAndSwListener();
   }
 
+  // --- Shared Firebase App, Auth & Analytics Initialization ---
+  let firebaseScriptQueue = {};
+  let firebaseInitPromise = null;
+
+  function loadExternalScript(src) {
+    if (firebaseScriptQueue[src]) return firebaseScriptQueue[src];
+    firebaseScriptQueue[src] = new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === 'true') return resolve();
+        existing.addEventListener('load', resolve, { once: true });
+        existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.addEventListener('load', () => {
+        script.dataset.loaded = 'true';
+        resolve();
+      });
+      script.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)));
+      document.head.appendChild(script);
+    });
+    return firebaseScriptQueue[src];
+  }
+
+  async function initFirebase({ firebaseConfig = null, includeAuth = false } = {}) {
+    if (isFileProtocol) return null;
+    let config = firebaseConfig;
+    if (!config) {
+      if (!firebaseInitPromise) {
+        firebaseInitPromise = fetch('/api/auth-status')
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+      }
+      const statusData = await firebaseInitPromise;
+      if (!statusData || !statusData.firebaseEnabled || !statusData.firebaseConfig) {
+        return null;
+      }
+      config = statusData.firebaseConfig;
+    }
+
+    if (!config || !config.apiKey || !config.projectId) return null;
+
+    await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+    if (includeAuth) {
+      await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');
+    }
+    if (config.measurementId) {
+      await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js');
+    }
+
+    const fb = window.firebase;
+    if (!fb) return null;
+
+    if (!fb.apps.length) {
+      fb.initializeApp(config);
+    }
+
+    if (config.measurementId && typeof fb.analytics === 'function' && !window.firebaseAnalytics) {
+      try {
+        const supported =
+          typeof fb.analytics.isSupported === 'function' ? await fb.analytics.isSupported() : true;
+        if (supported) {
+          window.firebaseAnalytics = fb.analytics();
+        }
+      } catch (err) {
+        console.warn('Firebase Analytics init skipped:', err && err.message ? err.message : err);
+      }
+    }
+
+    return {
+      firebase: fb,
+      auth: includeAuth && typeof fb.auth === 'function' ? fb.auth() : null,
+      analytics: window.firebaseAnalytics || null,
+    };
+  }
+
+  function bootstrapFirebaseAnalytics() {
+    if (isFileProtocol) return;
+    // Skip auto-boot on login.html (login.html initializes with includeAuth: true)
+    if (window.location.pathname === '/login.html' || window.location.pathname === '/login') return;
+    initFirebase({ includeAuth: false }).catch(() => {});
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrapFirebaseAnalytics);
+  } else {
+    bootstrapFirebaseAnalytics();
+  }
+
   function wirePushButtons() {
     const enableBtn = document.getElementById('enablePushBtn');
     const simEnableBtn = document.getElementById('simEnablePushBtn');
@@ -890,6 +982,7 @@
     playReminderAlarm,
     stopReminderAlarm,
     unlockAlarmAudio,
+    initFirebase,
   };
   global.openModal = openModal;
   global.closeModal = closeModal;

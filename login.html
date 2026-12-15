@@ -464,6 +464,7 @@
     </footer>
   </div>
 
+  <script src="/app-shared.js"></script>
   <script>
     const errorBanner = document.getElementById('errorBanner');
     const loginForm = document.getElementById('loginForm');
@@ -487,40 +488,6 @@
       firebaseEnabled: false,
       firebaseConfig: null,
     };
-    let firebaseSdkPromise = null;
-
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        const existing = document.querySelector(`script[src="${src}"]`);
-        if (existing) {
-          if (existing.dataset.loaded === 'true') return resolve();
-          existing.addEventListener('load', resolve, { once: true });
-          existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
-          return;
-        }
-        const script = document.createElement('script');
-        script.src = src;
-        script.async = true;
-        script.addEventListener('load', () => {
-          script.dataset.loaded = 'true';
-          resolve();
-        });
-        script.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)));
-        document.head.appendChild(script);
-      });
-    }
-
-    async function loadFirebaseSdk() {
-      if (window.firebase && window.firebase.auth) return window.firebase;
-      if (!firebaseSdkPromise) {
-        firebaseSdkPromise = (async () => {
-          await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
-          await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');
-          return window.firebase;
-        })();
-      }
-      return firebaseSdkPromise;
-    }
 
     async function loginWithGoogleFirebase(firebaseConfig = authCapabilities.firebaseConfig) {
       clearError();
@@ -535,16 +502,21 @@
       if (labelSpan) labelSpan.textContent = 'Connecting to Google...';
 
       try {
-        const fb = await loadFirebaseSdk();
-        if (!fb.apps.length) {
-          fb.initializeApp(firebaseConfig);
+        const ctx = await CF.initFirebase({ firebaseConfig, includeAuth: true });
+        if (!ctx || !ctx.firebase || !ctx.auth) {
+          throw new Error('Firebase SDK could not be initialized.');
         }
-        const auth = fb.auth();
+        const fb = ctx.firebase;
+        const auth = ctx.auth;
         const provider = new fb.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
 
         const result = await auth.signInWithPopup(provider);
         const idToken = await result.user.getIdToken();
+
+        if (ctx.analytics && typeof ctx.analytics.logEvent === 'function') {
+          ctx.analytics.logEvent('login', { method: 'google_firebase' });
+        }
 
         if (labelSpan) labelSpan.textContent = 'Verifying session...';
         const res = await fetch('/api/auth/firebase', {
@@ -645,6 +617,7 @@
           if (data.firebaseEnabled) {
             hint.textContent = 'Powered by Firebase Authentication (Google Sign-In).';
             hint.style.display = 'block';
+            CF.initFirebase({ firebaseConfig: data.firebaseConfig, includeAuth: true }).catch(() => {});
           } else if (!data.googleEnabled) {
             hint.textContent = 'Add FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN & FIREBASE_PROJECT_ID in .env to enable Firebase Google Sign-In.';
             hint.style.display = 'block';
