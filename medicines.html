@@ -701,7 +701,8 @@
             method: 'PUT',
             body: JSON.stringify({ takenToday: nextTaken }),
           });
-          Object.assign(med, updated);
+          const { caregiverNotification, ...scheduleData } = updated;
+          Object.assign(med, scheduleData);
         } else {
           med.takenToday = nextTaken;
           med.takenAt = nextTaken ? new Date().toISOString() : null;

@@ -163,6 +163,19 @@
 
       <div id="profileMaskedView"></div>
 
+      <div id="caregiverPushBar" style="margin-top:12px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:#F0FDF4; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <strong style="font-size:0.9rem; color:var(--text);">🔔 Caregiver Browser Push Alerts (VAPID)</strong>
+          <div id="caregiverPushStatus" style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+            Checking caregiver browser subscription status...
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="enableCaregiverPushBtn">🔔 Enable on This Browser</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="copyCaregiverLinkBtn">🔗 Copy Caregiver Link</button>
+        </div>
+      </div>
+
       <form id="profileForm" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);" autocomplete="off">
         <div class="form-group">
           <label for="profileDisplayNameInput">Display Name</label>
@@ -174,8 +187,15 @@
             <input type="email" id="profileEmailInput" class="form-control" placeholder="name@example.com" maxlength="120" />
           </div>
           <div class="form-group">
-            <label for="profilePhoneInput">Phone Number (Private)</label>
+            <label for="profilePhoneInput">Personal Phone Number (Private)</label>
             <input type="tel" id="profilePhoneInput" class="form-control" placeholder="+91XXXXXXXXXX" maxlength="24" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="profileCaregiverPhoneInput">Caregiver Notification Phone (Dose-Taken Alerts)</label>
+          <input type="tel" id="profileCaregiverPhoneInput" name="caregiverPhone" class="form-control" placeholder="+91XXXXXXXXXX" maxlength="24" />
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">
+            When a medicine is marked taken, a VAPID Web Push browser alert is sent for this caregiver instead of the signed-in user's personal details.
           </div>
         </div>
         <div class="form-group">
@@ -211,6 +231,30 @@
   <script>
     const state = CF.state;
 
+    let caregiverPushCount = 0;
+
+    async function refreshCaregiverPushStatus() {
+      const statusEl = document.getElementById('caregiverPushStatus');
+      const p = state.myProfile || {};
+      if (!state.backendOnline) {
+        statusEl.textContent = 'Start "node server.js" to pair a caregiver browser via VAPID Web Push.';
+        return;
+      }
+      try {
+        const data = await CF.apiFetch('/api/profile');
+        caregiverPushCount = Number(data.caregiverSubscriptionCount || 0);
+        if (!p.hasCaregiverPhone && !(data.profile && data.profile.hasCaregiverPhone)) {
+          statusEl.textContent = 'Save a Caregiver Notification Phone first, then enable browser alerts for the caregiver.';
+        } else if (caregiverPushCount > 0) {
+          statusEl.textContent = `Active — ${caregiverPushCount} caregiver browser(s) linked to receive VAPID dose-taken alerts.`;
+        } else {
+          statusEl.textContent = 'Caregiver phone saved. Click "Enable on This Browser" or share the Caregiver Link to receive browser alerts.';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Could not load caregiver push status.';
+      }
+    }
+
     function renderProfile() {
       CF.renderHeaderStatus();
       const container = document.getElementById('profileMaskedView');
@@ -225,12 +269,14 @@
           </div>
           <div style="font-size:0.9rem; color:var(--text); display:grid; gap:5px;">
             <div>📧 <strong>Email:</strong> ${p.hasEmail ? CF.escapeHtml(p.maskedEmail) : '<span style="color:var(--muted);">Not set</span>'}</div>
-            <div>📞 <strong>Phone:</strong> ${p.hasPhone ? CF.escapeHtml(p.maskedPhone) : '<span style="color:var(--muted);">Not set</span>'}</div>
+            <div>📞 <strong>Personal Phone:</strong> ${p.hasPhone ? CF.escapeHtml(p.maskedPhone) : '<span style="color:var(--muted);">Not set</span>'}</div>
+            <div>🩺 <strong>Caregiver Alert Phone:</strong> ${p.hasCaregiverPhone ? CF.escapeHtml(p.maskedCaregiverPhone) : '<span style="color:var(--muted);">Not set</span>'}</div>
             ${p.emergencyNote ? `<div>📝 <strong>Care Note:</strong> ${CF.escapeHtml(p.emergencyNote)}</div>` : ''}
           </div>
           ${p.updatedAt ? `<div style="font-size:0.75rem; color:var(--muted); margin-top:8px;">Last updated: ${CF.escapeHtml(new Date(p.updatedAt).toLocaleString())}</div>` : ''}
         </div>
       `;
+      refreshCaregiverPushStatus();
     }
 
     function closeProfileEditForm() {
@@ -262,6 +308,7 @@
         document.getElementById('profileDisplayNameInput').value = p.displayName || '';
         document.getElementById('profileEmailInput').value = p.email || '';
         document.getElementById('profilePhoneInput').value = p.phone || '';
+        document.getElementById('profileCaregiverPhoneInput').value = p.caregiverPhone || '';
         document.getElementById('profileEmergencyInput').value = p.emergencyNote || '';
         form.style.display = 'block';
         document.getElementById('editProfileBtn').textContent = 'Hide Editor';
@@ -281,6 +328,7 @@
         displayName: document.getElementById('profileDisplayNameInput').value.trim(),
         email: document.getElementById('profileEmailInput').value.trim(),
         phone: document.getElementById('profilePhoneInput').value.trim(),
+        caregiverPhone: document.getElementById('profileCaregiverPhoneInput').value.trim(),
         emergencyNote: document.getElementById('profileEmergencyInput').value.trim(),
       };
 
@@ -319,6 +367,63 @@
       } catch (err) {
         box.className = 'api-response-box visible err';
         box.textContent = `Failed to erase profile: ${err.message}`;
+      }
+    });
+
+    document.getElementById('enableCaregiverPushBtn').addEventListener('click', async () => {
+      const box = document.getElementById('profileResponse');
+      const btn = document.getElementById('enableCaregiverPushBtn');
+      box.className = 'api-response-box';
+      if (!state.backendOnline) {
+        box.className = 'api-response-box visible err';
+        box.textContent = 'Start "node server.js" to enable VAPID browser push alerts.';
+        return;
+      }
+
+      const typedCaregiverPhone = document.getElementById('profileCaregiverPhoneInput').value.trim();
+      if (!typedCaregiverPhone && !(state.myProfile && state.myProfile.hasCaregiverPhone)) {
+        box.className = 'api-response-box visible err';
+        box.textContent = 'Please enter and save a Caregiver Notification Phone first.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Enabling...';
+      try {
+        const res = await CF.requestAndSubscribePush(true, {
+          role: 'caregiver',
+          caregiverPhone: typedCaregiverPhone || undefined,
+        });
+        await refreshCaregiverPushStatus();
+        if (res && res.ok) {
+          box.className = 'api-response-box visible ok';
+          box.textContent = 'This browser is now linked to receive VAPID Web Push caregiver alerts when doses are marked taken.';
+        }
+      } catch (err) {
+        box.className = 'api-response-box visible err';
+        box.textContent = `Could not enable caregiver browser alerts: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔔 Enable on This Browser';
+      }
+    });
+
+    document.getElementById('copyCaregiverLinkBtn').addEventListener('click', async () => {
+      const box = document.getElementById('profileResponse');
+      box.className = 'api-response-box';
+      try {
+        const data = await CF.apiFetch('/api/profile/caregiver-push-link');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(data.url);
+          box.className = 'api-response-box visible ok';
+          box.textContent = `Caregiver browser setup link copied! Open this URL on the caregiver's browser to receive VAPID alerts:\n${data.url}`;
+        } else {
+          box.className = 'api-response-box visible ok';
+          box.textContent = `Open this link on the caregiver's browser to enable VAPID alerts:\n${data.url}`;
+        }
+      } catch (err) {
+        box.className = 'api-response-box visible err';
+        box.textContent = err.message;
       }
     });
 

@@ -1469,6 +1469,276 @@ app.get('/api/schedules/:id/photo', (req, res) => {
   return res.send(buffer);
 });
 
+function normalizePhoneDigits(phone) {
+  return String(phone || '').replace(/\D/g, '');
+}
+
+function phonesMatch(phoneA, phoneB) {
+  const a = normalizePhoneDigits(phoneA);
+  const b = normalizePhoneDigits(phoneB);
+  if (a.length < 7 || b.length < 7) return false;
+  if (a === b) return true;
+  if (a.length >= 10 && b.length >= 10) {
+    return a.slice(-10) === b.slice(-10);
+  }
+  return false;
+}
+
+function filterCaregiverPushSubscriptions(db, caregiverPhone, med = null) {
+  const allSubs = Array.isArray(db && db.pushSubscriptions) ? db.pushSubscriptions : [];
+  const profiles = db && db.userProfiles && typeof db.userProfiles === 'object' ? db.userProfiles : {};
+  const validSubs = allSubs.filter(
+    (entry) => entry && entry.subscription && entry.subscription.endpoint
+  );
+
+  // 1. Dedicated caregiver browser subscriptions matching caregiverPhone OR accounts whose personal phone matches caregiverPhone
+  const caregiverUserKeys = new Set();
+  for (const [profileKey, prof] of Object.entries(profiles)) {
+    if (prof && prof.phone && phonesMatch(prof.phone, caregiverPhone)) {
+      caregiverUserKeys.add(String(profileKey).trim().toLowerCase());
+    }
+  }
+
+  const dedicatedSubs = validSubs.filter((entry) => {
+    if (entry.caregiverPhone && phonesMatch(entry.caregiverPhone, caregiverPhone)) {
+      return true;
+    }
+    const entryUserKey = entry.username ? String(entry.username).trim().toLowerCase() : '';
+    if (entryUserKey && caregiverUserKeys.has(entryUserKey)) {
+      return true;
+    }
+    if (entry.userId) {
+      for (const key of caregiverUserKeys) {
+        if (getUserId(key) === String(entry.userId)) return true;
+      }
+    }
+    return false;
+  });
+
+  if (dedicatedSubs.length > 0) {
+    return { subs: dedicatedSubs, matchedMode: 'caregiver-paired' };
+  }
+
+  // 2. Fallback to active Web Push subscriptions belonging to the schedule owner so single-browser setups still alert
+  if (med) {
+    const { subs: ownerSubs } = filterPushSubscriptions(validSubs, {
+      targetUserId: med.userId || null,
+      targetUsername: med.createdBy || null,
+    });
+    if (ownerSubs.length > 0) {
+      return { subs: ownerSubs, matchedMode: 'owner-browser-fallback' };
+    }
+  }
+
+  return { subs: [], matchedMode: 'none' };
+}
+
+async function sendCaregiverTakenNotification({
+  db,
+  med,
+  member = null,
+  fallbackUsername = null,
+  takenAt = new Date().toISOString(),
+}) {
+  const ownerCandidates = [];
+  if (med && med.createdBy) ownerCandidates.push(med.createdBy);
+  if (fallbackUsername) ownerCandidates.push(fallbackUsername);
+
+  const profiles = db && db.userProfiles && typeof db.userProfiles === 'object' ? db.userProfiles : {};
+  let ownerProfile = null;
+  for (const candidate of ownerCandidates) {
+    const key = String(candidate || '').trim().toLowerCase();
+    if (key && profiles[key]) {
+      ownerProfile = profiles[key];
+      break;
+    }
+  }
+  if (!ownerProfile && med && med.userId) {
+    const matchedEntry = Object.entries(profiles).find(
+      ([profileKey]) => getUserId(profileKey) === String(med.userId)
+    );
+    if (matchedEntry) {
+      ownerProfile = matchedEntry[1];
+    }
+  }
+
+  // Require the dedicated caregiver phone configured in the profile (never fall back to personal phone/email/username)
+  const caregiverPhone = String((ownerProfile && ownerProfile.caregiverPhone) || '').trim();
+  const patientName = (member && member.name) || 'Family Member';
+  const { date, time } = getLocalDateTime(new Date(takenAt));
+  const doseText = med.dosage ? ` (${med.dosage})` : '';
+  const message = `✅ CareFamily Caregiver Alert: ${patientName} took ${med.medicineName}${doseText} at ${time} IST.`;
+  const recipientUserId = (med && med.userId) || (med && med.createdBy ? getUserId(med.createdBy) : null);
+
+  if (!caregiverPhone) {
+    const logEntry = {
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: takenAt,
+      scheduleId: med.id,
+      medicineName: med.medicineName,
+      memberName: patientName,
+      recipientUserId,
+      to: 'Caregiver not configured',
+      provider: 'web-push',
+      mode: 'unconfigured',
+      message,
+      status: 'failed',
+      error: 'Configure a dedicated Caregiver Phone Number in Profile to enable caregiver Web Push alerts.',
+    };
+    return {
+      sent: false,
+      configured: false,
+      mode: 'unconfigured',
+      provider: 'web-push',
+      to: null,
+      maskedTo: null,
+      total: 0,
+      sentCount: 0,
+      logEntry,
+    };
+  }
+
+  if (!WEB_PUSH_ENABLED) {
+    const logEntry = {
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: takenAt,
+      scheduleId: med.id,
+      medicineName: med.medicineName,
+      memberName: patientName,
+      recipientUserId,
+      to: `Caregiver ${caregiverPhone} (VAPID disabled)`,
+      provider: 'web-push',
+      mode: 'disabled',
+      message,
+      status: 'failed',
+      error: 'VAPID keys are not configured in .env.',
+    };
+    return {
+      sent: false,
+      configured: true,
+      mode: 'disabled',
+      provider: 'web-push',
+      to: caregiverPhone,
+      maskedTo: maskPhoneNumber(caregiverPhone),
+      total: 0,
+      sentCount: 0,
+      logEntry,
+    };
+  }
+
+  const { subs, matchedMode } = filterCaregiverPushSubscriptions(db, caregiverPhone, med);
+  if (subs.length === 0) {
+    const logEntry = {
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: takenAt,
+      scheduleId: med.id,
+      medicineName: med.medicineName,
+      memberName: patientName,
+      recipientUserId,
+      to: `0 caregiver browser(s) for ${caregiverPhone}`,
+      provider: 'web-push',
+      mode: 'live',
+      message,
+      status: 'failed',
+      error: `No browser subscribed for caregiver ${caregiverPhone}. Click "Enable Caregiver Alerts" in Profile or share the caregiver alert link.`,
+    };
+    return {
+      sent: false,
+      configured: true,
+      mode: 'live',
+      matchedMode,
+      provider: 'web-push',
+      to: caregiverPhone,
+      maskedTo: maskPhoneNumber(caregiverPhone),
+      total: 0,
+      sentCount: 0,
+      error: logEntry.error,
+      logEntry,
+    };
+  }
+
+  const validImage = buildPublicPhotoUrl(med);
+  const payload = JSON.stringify({
+    title: '✅ Caregiver Alert: Dose Taken',
+    body: message,
+    tag: `taken-${med.id}-${date}`,
+    url: '/',
+    scheduleId: med.id,
+    notificationType: 'caregiver-taken',
+    playAlarm: false,
+    ...(validImage ? { image: validImage } : {}),
+  });
+
+  let sentCount = 0;
+  let failedCount = 0;
+  const expiredEndpoints = new Set();
+
+  await Promise.all(
+    subs.map(async (entry) => {
+      try {
+        await webpush.sendNotification(entry.subscription, payload);
+        sentCount += 1;
+      } catch (err) {
+        if (err && (err.statusCode === 404 || err.statusCode === 410)) {
+          expiredEndpoints.add(entry.subscription.endpoint);
+        } else {
+          failedCount += 1;
+          console.error('[WEB PUSH - CAREGIVER] Send failed:', err.message);
+        }
+      }
+    })
+  );
+
+  if (expiredEndpoints.size > 0) {
+    db.pushSubscriptions = (db.pushSubscriptions || []).filter(
+      (item) => !expiredEndpoints.has(item.subscription && item.subscription.endpoint)
+    );
+  }
+
+  console.log(
+    `[WEB PUSH - CAREGIVER] Sent to ${sentCount}/${subs.length} browser(s) (${matchedMode}) for caregiver ${caregiverPhone}: "${message}"`
+  );
+
+  const errorMsg =
+    sentCount === 0
+      ? expiredEndpoints.size > 0 && failedCount === 0
+        ? 'Subscribed browser endpoint expired (404/410) and was removed. Re-enable browser notifications.'
+        : `Failed on ${failedCount} subscribed browser(s).`
+      : undefined;
+
+  const logEntry = {
+    id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    timestamp: takenAt,
+    scheduleId: med.id,
+    medicineName: med.medicineName,
+    memberName: patientName,
+    recipientUserId,
+    to: `Caregiver ${caregiverPhone} (${subs.length} browser${subs.length === 1 ? '' : 's'})`,
+    provider: 'web-push',
+    mode: 'live',
+    matchedMode,
+    message,
+    status: sentCount > 0 ? 'sent' : 'failed',
+    ...(errorMsg ? { error: errorMsg } : {}),
+  };
+
+  return {
+    sent: sentCount > 0,
+    configured: true,
+    mode: 'live',
+    matchedMode,
+    provider: 'web-push',
+    to: caregiverPhone,
+    maskedTo: maskPhoneNumber(caregiverPhone),
+    total: subs.length,
+    sentCount,
+    failedCount,
+    removedExpired: expiredEndpoints.size,
+    ...(errorMsg ? { error: errorMsg } : {}),
+    logEntry,
+  };
+}
+
 // Notification action endpoint: authenticates via signed session cookie OR signed push actionToken
 app.post('/api/push/mark-taken', async (req, res) => {
   const { scheduleId, actionToken } = req.body || {};
@@ -1498,23 +1768,21 @@ app.post('/api/push/mark-taken', async (req, res) => {
   db.schedules[index] = med;
 
   const member = db.familyMembers.find((m) => m.id === med.memberId);
-  appendLog(db, {
-    id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    timestamp: med.takenAt,
-    scheduleId: med.id,
-    medicineName: med.medicineName,
-    memberName: member ? member.name : 'Caregiver',
-    recipientUserId: med.userId || (med.createdBy ? getUserId(med.createdBy) : null),
-    to: 'Notification Action',
-    provider: 'web-push',
-    mode: 'live',
-    message: `✅ ${med.medicineName} marked as taken from notification.`,
-    status: 'sent',
+  const notifyRes = await sendCaregiverTakenNotification({
+    db,
+    med,
+    member,
+    fallbackUsername: sessionUser,
+    takenAt: med.takenAt,
   });
+  if (notifyRes.logEntry) {
+    appendLog(db, notifyRes.logEntry);
+  }
 
   writeDb(db);
   await flushMongo();
-  return res.json({ ok: true, schedule: med });
+  const { logEntry, ...caregiverNotification } = notifyRes;
+  return res.json({ ok: true, schedule: med, caregiverNotification });
 });
 
 function isAdminUser(username) {
@@ -1633,22 +1901,97 @@ function sanitizeUserProfile(profile, username, reveal = false) {
   const p = profile || {};
   const email = String(p.email || '').trim();
   const phone = String(p.phone || '').trim();
+  const caregiverPhone = String(p.caregiverPhone || '').trim();
   const base = {
     username: String(username || p.username || ''),
     displayName: String(p.displayName || '').trim(),
     maskedEmail: email ? maskEmailAddress(email) : '',
     maskedPhone: phone ? maskPhoneNumber(phone) : '',
+    maskedCaregiverPhone: caregiverPhone ? maskPhoneNumber(caregiverPhone) : '',
     hasEmail: Boolean(email),
     hasPhone: Boolean(phone),
+    hasCaregiverPhone: Boolean(caregiverPhone),
     emergencyNote: String(p.emergencyNote || '').trim(),
     updatedAt: p.updatedAt || null,
   };
   if (reveal) {
     base.email = email;
     base.phone = phone;
+    base.caregiverPhone = caregiverPhone;
   }
   return base;
 }
+
+app.get(['/caregiver-alerts', '/caregiver-alerts.html'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'caregiver-alerts.html'));
+});
+
+app.get('/api/caregiver-pairing', (req, res) => {
+  const token = String((req.query && req.query.token) || '').trim();
+  const payload = verifyToken(token);
+  if (!payload || payload.act !== 'caregiverPushSubscribe' || !payload.caregiverPhone) {
+    return res.status(400).json({ ok: false, error: 'Invalid or expired caregiver alert link.' });
+  }
+  return res.json({
+    ok: true,
+    webPushEnabled: WEB_PUSH_ENABLED,
+    publicKey: WEB_PUSH_ENABLED ? VAPID_PUBLIC_KEY : null,
+    maskedCaregiverPhone: maskPhoneNumber(payload.caregiverPhone),
+    ownerLabel: payload.ownerLabel || 'CareFamily Member',
+  });
+});
+
+app.post('/api/caregiver-pairing/subscribe', async (req, res) => {
+  if (!WEB_PUSH_ENABLED) {
+    return res.status(503).json({ ok: false, error: 'VAPID keys are not configured on the server.' });
+  }
+
+  const { token, subscription, deviceToken } = req.body || {};
+  const payload = verifyToken(String(token || '').trim());
+  if (!payload || payload.act !== 'caregiverPushSubscribe' || !payload.caregiverPhone) {
+    return res.status(401).json({ ok: false, error: 'Invalid or expired caregiver alert token.' });
+  }
+
+  if (
+    !subscription ||
+    !subscription.endpoint ||
+    !subscription.keys ||
+    !subscription.keys.p256dh ||
+    !subscription.keys.auth
+  ) {
+    return res.status(400).json({ ok: false, error: 'Invalid PushSubscription object.' });
+  }
+
+  const db = readDb();
+  db.pushSubscriptions = Array.isArray(db.pushSubscriptions) ? db.pushSubscriptions : [];
+  const idx = db.pushSubscriptions.findIndex(
+    (item) => item.subscription && item.subscription.endpoint === subscription.endpoint
+  );
+
+  const record = {
+    subscription,
+    userId: payload.userId || getUserId(payload.username),
+    username: payload.username || 'caregiver',
+    role: 'caregiver',
+    caregiverPhone: String(payload.caregiverPhone).trim(),
+    deviceToken: String(deviceToken || subscription.endpoint).trim(),
+    userAgent: req.headers['user-agent'] || '',
+    subscribedAt: new Date().toISOString(),
+  };
+
+  if (idx !== -1) {
+    db.pushSubscriptions[idx] = record;
+  } else {
+    db.pushSubscriptions.push(record);
+  }
+
+  writeDb(db);
+  await flushMongo();
+  return res.status(201).json({
+    ok: true,
+    maskedCaregiverPhone: maskPhoneNumber(record.caregiverPhone),
+  });
+});
 
 // Protect all API data, push, support, review, and profile endpoints
 app.use(['/api/schedules', '/api/members', '/api/checkups', '/api/logs', '/api/push', '/api/support', '/api/reviews', '/api/profile'], requireAuth);
@@ -1679,16 +2022,30 @@ app.post('/api/push/subscribe', async (req, res) => {
   }
 
   const deviceToken = String((req.body && req.body.deviceToken) || subscription.endpoint).trim();
+  const role = req.body && req.body.role === 'caregiver' ? 'caregiver' : 'user';
+  const reqCaregiverPhone = req.body && req.body.caregiverPhone ? String(req.body.caregiverPhone).trim() : '';
   const db = readDb();
   db.pushSubscriptions = Array.isArray(db.pushSubscriptions) ? db.pushSubscriptions : [];
   const idx = db.pushSubscriptions.findIndex(
     (item) => item.subscription && item.subscription.endpoint === subscription.endpoint
   );
 
+  const existingItem = idx !== -1 ? db.pushSubscriptions[idx] : null;
+  const userKey = String(req.user || '').trim().toLowerCase();
+  const userProfile = (db.userProfiles || {})[userKey] || {};
+  const resolvedCaregiverPhone =
+    role === 'caregiver'
+      ? reqCaregiverPhone || String(userProfile.caregiverPhone || '').trim()
+      : existingItem && existingItem.caregiverPhone
+      ? String(existingItem.caregiverPhone).trim()
+      : '';
+
   const record = {
     subscription,
     userId: req.userId || getUserId(req.user),
     username: req.user || 'caregiver',
+    role: resolvedCaregiverPhone ? 'caregiver' : role,
+    ...(resolvedCaregiverPhone ? { caregiverPhone: resolvedCaregiverPhone } : {}),
     deviceToken,
     userAgent: req.headers['user-agent'] || '',
     subscribedAt: new Date().toISOString(),
@@ -1705,11 +2062,16 @@ app.post('/api/push/subscribe', async (req, res) => {
   const { subs } = filterPushSubscriptions(db.pushSubscriptions, {
     targetUserId: record.userId,
   });
+  const caregiverMatches = userProfile.caregiverPhone
+    ? filterCaregiverPushSubscriptions(db, userProfile.caregiverPhone, null)
+    : { subs: [], matchedMode: 'none' };
   return res.status(201).json({
     ok: true,
     userId: record.userId,
     deviceToken: record.deviceToken,
     subscriptionCount: subs.length,
+    caregiverSubscriptionCount:
+      caregiverMatches.matchedMode === 'caregiver-paired' ? caregiverMatches.subs.length : 0,
   });
 });
 
@@ -1960,9 +2322,26 @@ app.put('/api/schedules/:id', async (req, res) => {
   };
 
   db.schedules[index] = updated;
+  let caregiverNotification = null;
+  if (!existing.takenToday && nextTaken) {
+    const member = db.familyMembers.find((m) => m.id === updated.memberId);
+    const notifyRes = await sendCaregiverTakenNotification({
+      db,
+      med: updated,
+      member,
+      fallbackUsername: req.user,
+      takenAt: updated.takenAt,
+    });
+    if (notifyRes.logEntry) {
+      appendLog(db, notifyRes.logEntry);
+    }
+    const { logEntry, ...publicNotify } = notifyRes;
+    caregiverNotification = publicNotify;
+  }
+
   writeDb(db);
   await flushMongo();
-  res.json(updated);
+  res.json(caregiverNotification ? { ...updated, caregiverNotification } : updated);
 });
 
 app.delete('/api/schedules/:id', async (req, res) => {
@@ -2393,16 +2772,48 @@ app.get('/api/profile', (req, res) => {
   const userKey = String(req.user || '').trim().toLowerCase();
   const reveal = req.query && req.query.reveal === 'true';
   const profile = (db.userProfiles || {})[userKey];
+  const cgPhone = profile && profile.caregiverPhone ? String(profile.caregiverPhone).trim() : '';
+  const cgMatch = cgPhone ? filterCaregiverPushSubscriptions(db, cgPhone, null) : { subs: [], matchedMode: 'none' };
   res.json({
     ok: true,
     profile: sanitizeUserProfile(profile, req.user, reveal),
+    caregiverSubscriptionCount: cgMatch.matchedMode === 'caregiver-paired' ? cgMatch.subs.length : 0,
+    webPushEnabled: WEB_PUSH_ENABLED,
+  });
+});
+
+app.get('/api/profile/caregiver-push-link', (req, res) => {
+  const db = readDb();
+  const userKey = String(req.user || '').trim().toLowerCase();
+  const profile = (db.userProfiles || {})[userKey] || {};
+  const caregiverPhone = String(profile.caregiverPhone || '').trim();
+  if (!caregiverPhone) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Save a dedicated Caregiver Phone Number first before generating a pairing link.',
+    });
+  }
+  const token = signToken({
+    act: 'caregiverPushSubscribe',
+    userId: req.userId || getUserId(req.user),
+    username: req.user,
+    caregiverPhone,
+    ownerLabel: profile.displayName || req.user || 'CareFamily Member',
+    exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+  });
+  const url = `${getPublicBaseUrl(req)}/caregiver-alerts.html?token=${encodeURIComponent(token)}`;
+  return res.json({
+    ok: true,
+    url,
+    maskedCaregiverPhone: maskPhoneNumber(caregiverPhone),
   });
 });
 
 app.put('/api/profile', async (req, res) => {
-  const { displayName, email, phone, emergencyNote } = req.body || {};
+  const { displayName, email, phone, caregiverPhone, emergencyNote } = req.body || {};
   const cleanEmail = email !== undefined ? String(email).trim() : undefined;
   const cleanPhone = phone !== undefined ? String(phone).trim() : undefined;
+  const cleanCaregiverPhone = caregiverPhone !== undefined ? String(caregiverPhone).trim() : undefined;
 
   if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
     return res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
@@ -2412,6 +2823,15 @@ app.put('/api/profile', async (req, res) => {
     const digits = cleanPhone.replace(/\D/g, '');
     if (digits.length < 7 || digits.length > 15) {
       return res.status(400).json({ ok: false, error: 'Please enter a valid phone number (7–15 digits).' });
+    }
+  }
+
+  if (cleanCaregiverPhone) {
+    const caregiverDigits = cleanCaregiverPhone.replace(/\D/g, '');
+    if (caregiverDigits.length < 7 || caregiverDigits.length > 15) {
+      return res
+        .status(400)
+        .json({ ok: false, error: 'Please enter a valid caregiver phone number (7–15 digits).' });
     }
   }
 
@@ -2425,6 +2845,8 @@ app.put('/api/profile', async (req, res) => {
     displayName: displayName !== undefined ? String(displayName).trim().slice(0, 80) : existing.displayName || '',
     email: cleanEmail !== undefined ? cleanEmail.slice(0, 120) : existing.email || '',
     phone: cleanPhone !== undefined ? cleanPhone.slice(0, 24) : existing.phone || '',
+    caregiverPhone:
+      cleanCaregiverPhone !== undefined ? cleanCaregiverPhone.slice(0, 24) : existing.caregiverPhone || '',
     emergencyNote:
       emergencyNote !== undefined ? String(emergencyNote).trim().slice(0, 240) : existing.emergencyNote || '',
     updatedAt: new Date().toISOString(),

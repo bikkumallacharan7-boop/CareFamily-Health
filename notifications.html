@@ -274,6 +274,12 @@
           const statusClass =
             log.status === 'sent' ? 'status-sent' : log.status === 'failed' ? 'status-failed' : 'status-simulated';
           const timeLabel = log.timestamp ? new Date(log.timestamp).toLocaleString() : '';
+          const channelLabel =
+            log.provider === 'caregiver-sms'
+              ? `Caregiver SMS${log.mode === 'simulated' ? ' (Simulated)' : ''}`
+              : log.matchedMode === 'caregiver-paired'
+              ? 'Web Push (VAPID • Caregiver Browser)'
+              : 'Web Push (VAPID)';
           return `
             <div class="log-entry">
               <div class="log-header">
@@ -282,7 +288,7 @@
               </div>
               <div style="color:var(--text); margin-bottom:4px;">${CF.escapeHtml(log.message)}</div>
               <div style="font-size:0.75rem; color:var(--muted);">
-                ${CF.escapeHtml(timeLabel)} • Channel: Web Push
+                ${CF.escapeHtml(timeLabel)} • Channel: ${CF.escapeHtml(channelLabel)}
                 ${log.error ? `• Error: <span style="color:var(--danger);">${CF.escapeHtml(log.error)}</span>` : ''}
               </div>
             </div>

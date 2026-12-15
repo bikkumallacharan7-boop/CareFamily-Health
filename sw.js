@@ -28,12 +28,14 @@ self.addEventListener('push', (event) => {
     }
   }
 
-  const actions = data.scheduleId
-    ? [
-        { action: 'markTaken', title: '✅ Mark Taken' },
-        { action: 'dismiss', title: 'Dismiss' },
-      ]
-    : [{ action: 'open', title: 'Open App' }];
+  const isCaregiverTaken = data.notificationType === 'caregiver-taken';
+  const actions =
+    data.scheduleId && !isCaregiverTaken
+      ? [
+          { action: 'markTaken', title: '✅ Mark Taken' },
+          { action: 'dismiss', title: 'Dismiss' },
+        ]
+      : [{ action: 'open', title: 'Open App' }];
 
   const options = {
     body: data.body,
@@ -131,6 +133,7 @@ self.addEventListener('notificationclick', (event) => {
             throw new Error(`HTTP ${res.status}`);
           }
 
+          const data = await res.json().catch(() => ({}));
           const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
           for (const client of clientList) {
             client.postMessage({
@@ -139,8 +142,13 @@ self.addEventListener('notificationclick', (event) => {
             });
           }
 
+          const ackBody =
+            data && data.caregiverNotification && data.caregiverNotification.configured && data.caregiverNotification.maskedTo
+              ? `Dose logged. Caregiver alert sent to ${data.caregiverNotification.maskedTo}.`
+              : 'Medication status updated in CareFamily Health.';
+
           await self.registration.showNotification('✅ Marked Taken', {
-            body: 'Medication status updated in CareFamily Health.',
+            body: ackBody,
             icon: '/icons/icon-192.png',
             tag: 'carefamily-taken-ack',
           });

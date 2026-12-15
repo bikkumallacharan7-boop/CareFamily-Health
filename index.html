@@ -1355,7 +1355,7 @@
         summary && summary.total > 0 ? `★ ${summary.average} (${summary.total})` : 'No ratings';
       const prof = state.myProfile || {};
       document.getElementById('hubProfileBadge').textContent =
-        prof.hasEmail || prof.hasPhone ? '🔒 Saved' : '🔒 Private';
+        prof.hasEmail || prof.hasPhone || prof.hasCaregiverPhone ? '🔒 Saved' : '🔒 Private';
     }
 
     function renderAll() {
@@ -1378,7 +1378,8 @@
             method: 'PUT',
             body: JSON.stringify({ takenToday: nextTaken }),
           });
-          Object.assign(med, updated);
+          const { caregiverNotification, ...scheduleData } = updated;
+          Object.assign(med, scheduleData);
         } else {
           med.takenToday = nextTaken;
           med.takenAt = nextTaken ? new Date().toISOString() : null;

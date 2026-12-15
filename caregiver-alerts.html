@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caregiver Browser Alerts — CareFamily Health</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: #F4FBF7;
+      color: #0F172A;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #FFFFFF;
+      border: 1px solid #D1FAE5;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    h1 { font-size: 1.25rem; color: #065F46; margin-bottom: 6px; }
+    p { font-size: 0.9rem; color: #475569; line-height: 1.45; margin-bottom: 16px; }
+    .meta {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 4px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: #059669;
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      display: none;
+      word-break: break-word;
+    }
+    .status.ok { display: block; background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; }
+    .status.err { display: block; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>🩺 Caregiver Web Push Alerts</h1>
+    <p>Enable VAPID browser notifications on this device to get alerted immediately whenever a family dose is marked taken.</p>
+    <div class="meta" id="pairingMeta">Loading caregiver pairing details...</div>
+    <button type="button" class="btn" id="enableBtn" disabled>🔔 Enable Browser Alerts</button>
+    <div class="status" id="statusBox"></div>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token') || '';
+    const pairingMeta = document.getElementById('pairingMeta');
+    const enableBtn = document.getElementById('enableBtn');
+    const statusBox = document.getElementById('statusBox');
+    let pairingConfig = null;
+
+    function showStatus(msg, isOk) {
+      statusBox.className = 'status ' + (isOk ? 'ok' : 'err');
+      statusBox.textContent = msg;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; i += 1) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function init() {
+      if (!token) {
+        pairingMeta.textContent = 'Missing caregiver pairing token.';
+        showStatus('Ask the account holder to copy a fresh Caregiver Link from My Profile Vault.', false);
+        return;
+      }
+      try {
+        const res = await fetch('/api/caregiver-pairing?token=' + encodeURIComponent(token));
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Invalid link');
+        }
+        pairingConfig = data;
+        pairingMeta.innerHTML =
+          '<div><strong>Account:</strong> ' + data.ownerLabel.replace(/[<>&]/g, '') + '</div>' +
+          '<div><strong>Caregiver Phone:</strong> ' + data.maskedCaregiverPhone.replace(/[<>&]/g, '') + '</div>';
+        if (!data.webPushEnabled || !data.publicKey) {
+          showStatus('Web Push VAPID keys are not enabled on the server.', false);
+          return;
+        }
+        enableBtn.disabled = false;
+      } catch (err) {
+        pairingMeta.textContent = 'Caregiver link invalid or expired.';
+        showStatus(err.message, false);
+      }
+    }
+
+    enableBtn.addEventListener('click', async () => {
+      if (!pairingConfig) return;
+      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        showStatus('This browser does not support Web Push notifications.', false);
+        return;
+      }
+      enableBtn.disabled = true;
+      enableBtn.textContent = 'Activating...';
+      try {
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        let perm = Notification.permission;
+        if (perm === 'default') perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          throw new Error('Browser notification permission was not granted.');
+        }
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(pairingConfig.publicKey),
+          });
+        }
+        const subJson = sub.toJSON();
+        const res = await fetch('/api/caregiver-pairing/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            token,
+            subscription: subJson,
+            deviceToken: subJson.endpoint,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Subscription failed');
+        }
+        showStatus('Subscribed! This browser will now receive VAPID Web Push alerts whenever a dose is marked taken.', true);
+        enableBtn.textContent = '✅ Alerts Active on This Browser';
+      } catch (err) {
+        showStatus(err.message, false);
+        enableBtn.disabled = false;
+        enableBtn.textContent = '🔔 Enable Browser Alerts';
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -519,7 +519,7 @@
     }
   }
 
-  async function subscribePushWithServiceWorker() {
+  async function subscribePushWithServiceWorker(options = {}) {
     if (!swRegistration || !state.backendOnline) return false;
     const keyData = await apiFetch('/api/push/vapid-public-key');
     if (!keyData.enabled || !keyData.publicKey) {
@@ -536,18 +536,26 @@
     }
 
     const subJson = sub.toJSON();
+    const payload = { subscription: subJson, deviceToken: subJson.endpoint };
+    if (options && options.role === 'caregiver') {
+      payload.role = 'caregiver';
+      if (options.caregiverPhone) {
+        payload.caregiverPhone = String(options.caregiverPhone).trim();
+      }
+    }
+
     const subRes = await apiFetch('/api/push/subscribe', {
       method: 'POST',
-      body: JSON.stringify({ subscription: subJson, deviceToken: subJson.endpoint }),
+      body: JSON.stringify(payload),
     });
 
     state.config.pushSubscriptionCount = subRes.subscriptionCount || 1;
     updatePushUi(`🔔 Web Push: Active (${state.config.pushSubscriptionCount})`, false);
     renderHeaderStatus();
-    return true;
+    return subRes;
   }
 
-  async function requestAndSubscribePush(isManualClick = false) {
+  async function requestAndSubscribePush(isManualClick = false, options = {}) {
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
       updatePushUi('🔔 Web Push: Unsupported', false);
       return;
@@ -569,7 +577,7 @@
       }
 
       if (perm === 'granted') {
-        await subscribePushWithServiceWorker();
+        return await subscribePushWithServiceWorker(options);
       } else if (perm === 'denied') {
         updatePushUi(
           '🔔 Web Push: Blocked',
